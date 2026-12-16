@@ -319,4 +319,24 @@ Aplicado en este paso: los enlaces del menú que estaban dentro de
 
 **Comprobación:** `npm run build:web` sigue generando las mismas rutas.
 
+### Paso 0.6 — Dependencias clave del temario
+
+Resumen de las librerías del curso y dónde se usan en este clon:
+
+| Grupo | Paquetes | En este proyecto | Tema |
+| :--- | :--- | :--- | :--- |
+| Navegación y área segura | `expo-router`, `react-native-screens`, `react-native-safe-area-context`, `expo-linking`, `expo-constants`, `expo-status-bar` | `app/_layout.js`, `app/` y `MainLayout` | 1 |
+| Almacenamiento local | `@react-native-async-storage/async-storage` | Se usa en la rama `tema-4` | 4 |
+| Almacenamiento seguro | `expo-secure-store` | Instalado pero no usado (ver rama `tema-4`) | 4 |
+| Datos de API | `@tanstack/react-query` | Se usa en la rama `tema-5` | 5 |
+| Animaciones y gestos | `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler` | Se usan en la rama `tema-9` | 9 |
+| Estilos con Tailwind (opcional) | `nativewind`, `tailwindcss` | No se instalan: el clon usa `StyleSheet` (ver rama `tema-3`) | 3 |
+| Web | `react-dom`, `react-native-web`, `@expo/metro-runtime` | Necesarios para `npm run web` y `npm run build:web` | 8 |
+
+`expo-router`, `react-native-safe-area-context`, `react-native-screens`,
+`expo-linking`, `expo-constants` y `expo-status-bar` ya venían instalados en
+`master` (paso base 2); el resto se instaló en el paso 0.3.
+
+**Comprobación:** `npm ls --depth=0` lista todos los paquetes sin errores.
+
 <!-- siguiente-paso -->
