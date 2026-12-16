@@ -49,6 +49,22 @@ export default function DemoFlexbox() {
       <Text style={styles.nota}>
         Sin escribir flexDirection, las tres cajas se apilan en vertical.
       </Text>
+
+      {/* Paso 2: Los estilos no se heredan. El color y el tamaño de letra puestos
+          en este <View> NO llegan a los <Text> de dentro: cada uno necesita su
+          propio estilo tipográfico. */}
+      <Text style={styles.titulo}>Sin herencia de estilos en cascada</Text>
+      <View style={styles.cajaHeredable}>
+        <Text style={styles.textoSinEstilo}>
+          Este Text no tiene estilo: se ve con el color y tamaño por defecto.
+        </Text>
+        <Text style={styles.textoPropio}>
+          Este Text sí define color y fontSize propios.
+        </Text>
+      </View>
+      <Text style={styles.nota}>
+        El View tiene color y fontSize, pero el primer Text no los hereda.
+      </Text>
     </View>
   );
 }
@@ -90,5 +106,23 @@ const styles = StyleSheet.create({
     fontSize: texto.sm,
     color: colores.textoSecundario,
     textAlign: 'center',
+  },
+  cajaHeredable: {
+    // Estos dos estilos están en el View, NO en los Text hijos.
+    color: colores.peligro,
+    fontSize: 22,
+    gap: espaciado.sm,
+    padding: espaciado.md,
+    backgroundColor: colores.superficie2,
+    borderRadius: radio.sm,
+  },
+  textoSinEstilo: {
+    // Sin color ni fontSize: React Native no hereda del View padre.
+    fontWeight: '700',
+  },
+  textoPropio: {
+    fontSize: texto.base,
+    fontWeight: '600',
+    color: colores.exito,
   },
 });

@@ -253,4 +253,35 @@ export const texto = { sm: 13, base: 14, md: 15, lg: 18, xl: 24 };
 **Comprobación:** `npm run build:web` compila sin avisos; el aspecto del panel
 y del resto de la app no cambia.
 
+### Paso 3.3 — Sin herencia de estilos en cascada
+
+En CSS web, si pones `color: red` en un `<div>`, todos los textos de dentro lo
+heredan. **En React Native no ocurre**: los estilos se aplican solo al
+componente que los recibe.
+
+```jsx
+<View style={{ color: 'red', fontSize: 22 }}>
+  <Text>Se ve con el estilo por defecto, NO en rojo ni a 22</Text>
+  <Text style={{ color: 'red', fontSize: 22 }}>Este sí</Text>
+</View>
+```
+
+Consecuencias prácticas:
+
+* Cada `<Text>` define su `fontSize`, `color`, `fontWeight`… que necesita.
+  Los estilos compartidos se reutilizan con un objeto o un array de estilos
+  (`style={[styles.texto, styles.negrita]}`) o con un componente propio.
+* Las props del `Text` (`allowFontScaling`, `numberOfLines`…) no pasan a los
+  hijos: en React Native no existe `<Text>` anidado que herede como en HTML.
+* `color` no funciona en `<View>`: solo aplica a `<Text>` (y a bordes con
+  `borderColor`).
+
+Aplicado en este paso: el bloque «Sin herencia de estilos en cascada» de
+`src/components/DemoFlexbox.js`. La caja padre lleva `color: rojo` y
+`fontSize: 22`; el primer `<Text>` hijo, sin estilos tipográficos, se ve con el
+estilo por defecto, y el segundo define los suyos.
+
+**Comprobación:** `npm run build:web` compila sin errores y en `/` el primer
+texto del bloque se ve oscuro y de tamaño normal pese al color rojo del padre.
+
 <!-- siguiente-paso -->
