@@ -208,4 +208,26 @@ export default function Tarjeta({ children, style }) {
 **Comprobación:** las tres tarjetas de contador se ven igual que antes y el
 código de estilos de la caja solo existe una vez.
 
+### Paso 2.2 — La regla de oro del `<Text>`
+
+**Todo texto debe ir dentro de un `<Text>`.** En la web basta con escribir una
+cadena dentro de un `<div>`; en React Native una cadena suelta dentro de un
+`<View>` lanza un error en tiempo de ejecución («Text strings must be rendered
+within a Text component») y la app se cierra.
+
+* Equivalente a `<p>`, `<span>`, `<h1>`…: `<Text>`.
+* Los textos no heredan estilos del contenedor (ver Tema 3): cada `<Text>` lleva
+  sus propios `fontSize`, `color`, etc.
+* Los números y variables también van dentro de `<Text>`: `<Text>Valor: {count}</Text>`.
+
+No ha hecho falta corregir código: todas las pantallas y componentes del clon
+ya envuelven sus textos en `<Text>`. Sirva como ejemplo `app/contadorglobal/[id].js`:
+
+```jsx
+<Text style={styles.id}>Este es el contador con id: {id}</Text>
+```
+
+**Comprobación:** `npm run build:web` compila sin avisos de texto suelto y la
+app arranca sin errores en Expo Go.
+
 <!-- siguiente-paso -->
