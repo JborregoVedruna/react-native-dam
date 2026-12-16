@@ -166,12 +166,58 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-0` | Crear el proyecto e instalar dependencias | pendiente |
 | `tema-1` | Navegación con Expo Router | pendiente |
 | `tema-2` | Componentes nativos | pendiente |
-| `tema-3` | Estilos y Flexbox | pendiente |
+| `tema-3` | Estilos y Flexbox | ✅ en la rama `tema-3` |
 | `tema-4` | Persistencia local | pendiente |
 | `tema-5` | TanStack Query | pendiente |
 | `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 3: Estilos y Flexbox en móvil
+
+### Paso 3.1 — Flexbox por defecto en columna (`flexDirection: 'column'`)
+
+En React Native **no hay CSS externo**: los estilos son objetos de JavaScript
+que se crean con `StyleSheet.create()` y se aplican en la prop `style`. Se
+puede pasar un objeto o un array (`style={[styles.base, activo && styles.activo]}`).
+
+Flexbox funciona igual que en la web, pero con una diferencia clave: **toda
+`<View>` es ya un contenedor Flex y su dirección por defecto es `column`**
+(vertical), no `row` como en CSS web. Por eso no hace falta `display: 'flex'`,
+y para poner cosas en fila hay que escribir `flexDirection: 'row'` de forma
+explícita.
+
+| CSS web | React Native (valor por defecto) |
+| :--- | :--- |
+| `display: block` apila en vertical | `View` con `flexDirection: 'column'` |
+| `display: flex; flex-direction: row` | `flexDirection: 'row'` explícito |
+| `justify-content: space-between` | `justifyContent: 'space-between'` |
+| `align-items: center` | `alignItems: 'center'` |
+| `gap: 8px` | `gap: 8` (soportado) |
+| `flex: 1` | `flex: 1` |
+
+Ojo con los ejes: en `column` el eje principal es el vertical
+(`justifyContent` reparte arriba/abajo) y el cruzado el horizontal
+(`alignItems` alinea izquierda/derecha); en `row` se intercambian.
+
+Aplicado en este paso: se ha creado `src/components/DemoFlexbox.js`, un panel
+que pinta tres cajas dentro de un `<View>` **sin `flexDirection`** para
+comprobar que se apilan en columna, y se ha añadido a la pantalla de inicio
+(`app/index.js`).
+
+```jsx
+<View style={{ gap: 8 }}>{/* column por defecto */}</View>
+
+<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+  <Text>Izquierda</Text>
+  <Text>Derecha</Text>
+</View>
+```
+
+**Comprobación:** `npm run build:web` compila sin errores y en `/` las tres
+cajas del panel aparecen una debajo de otra.
 
 <!-- siguiente-paso -->
