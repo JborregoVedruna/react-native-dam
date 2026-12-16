@@ -302,4 +302,52 @@ con `pressed` ya lo tenía.
 **Comprobación:** al pulsar los botones `+`, `-` y `reset`, el botón cambia de
 color mientras se mantiene pulsado y en Android aparece la onda.
 
+### Paso 2.5 — Listas eficientes: `<ScrollView>`, `<FlatList>` y `<SectionList>`
+
+En la web las listas se hacían con `.map()` dentro de un `<div>`. En React
+Native hay tres componentes según el caso:
+
+| Componente | Cuándo usarlo | Cómo se usa |
+| :--- | :--- | :--- |
+| `<ScrollView>` | Contenido corto o poco dinámico (formularios, ajustes, detalle). | Monta **todos** los hijos a la vez. |
+| `<FlatList>` | Listas largas o dinámicas de elementos del mismo tipo (feed, mensajes, resultados). | **Virtualiza**: solo monta los elementos visibles. `data`, `keyExtractor`, `renderItem`. |
+| `<SectionList>` | Elementos agrupados por categorías (temario por temas, agenda por días, ajustes). | Un `FlatList` con cabeceras: `sections: [{ titulo, data }]`, `renderSectionHeader`. |
+
+Reglas prácticas:
+
+* **No anides** una `FlatList`/`SectionList` dentro de un `ScrollView` en la
+  misma dirección (rompe la virtualización y avisa). Por eso `MainLayout` tiene
+  la prop `scroll={false}` y deja que la lista ocupe el cuerpo.
+* El antiguo `ListView` está obsoleto: se sustituye por `FlatList` y
+  `SectionList`.
+* En `ScrollView` el estilo del contenido va en `contentContainerStyle` (no en
+  `style`, que solo afecta al marco visible).
+
+Aplicado en este paso: `app/index.js` (Home) usa `<SectionList>` agrupando las
+secciones de la app en **Contadores**, **Datos y API** y **Navegación**. El
+saludo y el `TextInput` del paso 2.3 pasan a `ListHeaderComponent`, las
+categorías son cabeceras de sección (`renderSectionHeader`) y cada fila se
+navega con `router.push(item.ruta)`. `MainLayout` recibe `scroll={false}`.
+
+```jsx
+<SectionList
+  sections={SECCIONES}
+  keyExtractor={(item) => item.id}
+  ListHeaderComponent={cabecera}
+  renderSectionHeader={({ section }) => <Text>{section.titulo}</Text>}
+  renderItem={({ item }) => (
+    <Pressable onPress={() => router.push(item.ruta)}>
+      <Text>{item.etiqueta}</Text>
+    </Pressable>
+  )}
+/>
+```
+
+`<FlatList>` ya se venía usando en `src/components/RickYMortyList.js` y
+`<ScrollView>` en `MainLayout` y en la barra de navegación.
+
+**Comprobación:** `npm run build:web` compila sin errores; en `/`, la lista
+muestra las tres cabeceras y al pulsar cada fila abre su pantalla (incluida la
+ruta 404). El saludo del `TextInput` sigue funcionando en la cabecera.
+
 <!-- siguiente-paso -->
