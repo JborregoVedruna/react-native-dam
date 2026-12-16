@@ -339,4 +339,23 @@ Resumen de las librerías del curso y dónde se usan en este clon:
 
 **Comprobación:** `npm ls --depth=0` lista todos los paquetes sin errores.
 
+### Paso 0.7 (OPTIONAL) — Emulador de Android con Android Studio (AVD)
+
+Solo hace falta si no tienes un teléfono Android a mano:
+
+1. Instala **Android Studio** desde <https://developer.android.com/studio> y, en
+   su asistente, deja marcados **Android SDK**, **Android Emulator** y
+   **Android SDK Command-line Tools**.
+2. Comprueba que la virtualización está activada en la BIOS/UEFI (WHPX en
+   Windows, Hypervisor.framework en macOS, KVM en Linux).
+3. Abre **More Actions → Virtual Device Manager → Create device**, elige un
+   perfil de teléfono (por ejemplo Pixel) y una imagen del sistema Android
+   (API reciente), termina el asistente y arranca el emulador con *play*.
+4. Con el emulador encendido, ejecuta `npx expo start` y pulsa `a` (o
+   `npm run android`). Expo instala Expo Go automáticamente en el emulador y
+   abre la app.
+
+**Comprobación:** `adb devices` lista el emulador (`emulator-5554 device`) y la
+app se abre en él.
+
 <!-- siguiente-paso -->
