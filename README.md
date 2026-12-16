@@ -165,7 +165,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | :--- | :--- | :--- |
 | `tema-0` | Crear el proyecto e instalar dependencias | pendiente |
 | `tema-1` | Navegación con Expo Router | pendiente |
-| `tema-2` | Componentes nativos | pendiente |
+| `tema-2` | Componentes nativos | ✅ en la rama `tema-2` |
 | `tema-3` | Estilos y Flexbox | pendiente |
 | `tema-4` | Persistencia local | pendiente |
 | `tema-5` | TanStack Query | pendiente |
@@ -173,5 +173,39 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 2: Componentes nativos
+
+### Paso 2.1 — Contenedor `<View>` en lugar de `<div>`
+
+En React Native **no existe HTML**: los componentes de `'react-native'` se
+compilan a vistas nativas reales (`UIView` en iOS, `android.view` en Android).
+El contenedor universal es `<View>`:
+
+* Ya trae `display: 'flex'`, pero en móvil la dirección por defecto es
+  **`flexDirection: 'column'`** (vertical), al revés que en la web (`row`).
+* No hace scroll si el contenido se desborda (para eso está `<ScrollView>`).
+* Como cualquier vista, admite `style` (objeto o array de objetos).
+
+| Web (react-dam) | React Native |
+| :--- | :--- |
+| `<div style={{border: 'solid 1px black'}}>` | `<View style={styles.tarjeta}>` |
+| `<main>`, `<header>`, `<footer>` | `<View>` / `<ScrollView>` con estilos |
+
+Aplicado en este paso: se ha creado `src/components/Tarjeta.js`, un `<View>` con
+borde redondeado, y los tres contadores (`Contador`, `ContadorCustom` y
+`ContadorGlobal`) lo usan en lugar de repetir los estilos de la caja.
+
+```jsx
+// src/components/Tarjeta.js
+export default function Tarjeta({ children, style }) {
+  return <View style={[styles.tarjeta, style]}>{children}</View>;
+}
+```
+
+**Comprobación:** las tres tarjetas de contador se ven igual que antes y el
+código de estilos de la caja solo existe una vez.
 
 <!-- siguiente-paso -->
