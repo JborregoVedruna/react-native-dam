@@ -220,4 +220,37 @@ comprobar que se apilan en columna, y se ha añadido a la pantalla de inicio
 **Comprobación:** `npm run build:web` compila sin errores y en `/` las tres
 cajas del panel aparecen una debajo de otra.
 
+### Paso 3.2 — Sin unidades de medida (`px`, `rem`, `em`)
+
+En React Native **no se escribe ninguna unidad**:
+
+```js
+// ❌ No compila / se ignora en nativo
+{ fontSize: '16px', padding: '1rem', margin: '8em' }
+
+// ✅ Números puros
+{ fontSize: 16, padding: 16, margin: 8 }
+```
+
+Esos números representan **píxeles independientes de densidad** (`dp` en
+Android, `pt` en iOS): el sistema escala el valor según la pantalla, así que se
+ven igual de proporcionados en un móvil pequeño y en una tableta. Solo se usan
+cadenas en los **porcentajes** (`width: '100%'`, `height: '50%'`) y en valores
+especiales como `'auto'`.
+
+Para no repetir números mágicos, se centralizan en un archivo de tema.
+
+Aplicado en este paso: se ha creado `src/theme/espaciado.js` con tres escalas
+(`espaciado`, `radio` y `texto`) y `DemoFlexbox` las usa en lugar de literales.
+
+```js
+// src/theme/espaciado.js
+export const espaciado = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
+export const radio = { sm: 10, md: 12, lg: 18, pill: 999 };
+export const texto = { sm: 13, base: 14, md: 15, lg: 18, xl: 24 };
+```
+
+**Comprobación:** `npm run build:web` compila sin avisos; el aspecto del panel
+y del resto de la app no cambia.
+
 <!-- siguiente-paso -->
