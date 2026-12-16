@@ -207,4 +207,44 @@ Aplicado en este paso: `app/contador.js` se ha movido con `git mv` a
 **Comprobación:** `npm run build:web` muestra la ruta `/contador` igual que
 antes y `/contador` sigue cargando la pantalla del contador.
 
+### Paso 1.2 — Configuración global en `_layout.js`
+
+`app/_layout.js` **no es una pantalla ni tiene URL propia**: es el envoltorio
+que se renderiza alrededor de todas las rutas. Aquí se declara el `<Stack>` que
+apila las pantallas (con su animación de entrada/salida y su botón «Atrás») y
+se montan los proveedores globales:
+
+* `SafeAreaProvider` (márgenes seguros del dispositivo).
+* `CountProvider` (contexto del contador global).
+* `<StatusBar />` de `expo-status-bar`.
+
+```jsx
+<Stack
+  screenOptions={{
+    headerShown: false,                         // cada pantalla pinta su MainLayout
+    contentStyle: { backgroundColor: colores.fondo },
+  }}
+>
+  <Stack.Screen name="index" options={{ title: 'Inicio' }} />
+  <Stack.Screen name="contador/index" options={{ title: 'Contador' }} />
+  <Stack.Screen name="contadorcustom" options={{ title: 'Contador custom' }} />
+  <Stack.Screen name="contadorglobal/[id]" options={{ title: 'Contador global' }} />
+  <Stack.Screen name="rickymorty" options={{ title: 'Rick y Morty' }} />
+  <Stack.Screen name="+not-found" options={{ title: 'Página no encontrada' }} />
+</Stack>
+```
+
+`name` es el nombre del archivo dentro de `app/` sin la extensión (y las
+subcarpetas con `/`). `options.title` se usa en la cabecera nativa y en el
+título de la página web; aquí la cabecera nativa está oculta (`headerShown:
+false`) porque `MainLayout` dibuja la suya propia, pero los títulos quedan
+registrados.
+
+> ⚠️ Cuando la documentación habla de un *navigator* («navegador»), **no se
+> refiere al navegador web** sino al componente que gestiona la navegación: el
+> `Stack`, las `Tabs` o el `Drawer`.
+
+**Comprobación:** `npm run build:web` sigue sacando las 7 rutas y el HTML de
+`/` mantiene el título de la pestaña.
+
 <!-- siguiente-paso -->
