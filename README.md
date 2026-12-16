@@ -164,7 +164,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | Rama | Tema | Puntos |
 | :--- | :--- | :--- |
 | `tema-0` | Crear el proyecto e instalar dependencias | pendiente |
-| `tema-1` | Navegación con Expo Router | pendiente |
+| `tema-1` | Navegación con Expo Router | ✅ en la rama `tema-1` |
 | `tema-2` | Componentes nativos | pendiente |
 | `tema-3` | Estilos y Flexbox | pendiente |
 | `tema-4` | Persistencia local | pendiente |
@@ -173,5 +173,38 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 1: Navegación con Expo Router
+
+### Paso 1.1 — Enrutamiento basado en archivos (`app/`)
+
+En Expo Router no hay una tabla de rutas: **cada archivo dentro de `app/` es
+una URL**.
+
+| Archivo | URL |
+| :--- | :--- |
+| `app/index.js` | `/` |
+| `app/contador/index.js` | `/contador` |
+| `app/contadorcustom.js` | `/contadorcustom` |
+| `app/contadorglobal/[id].js` | `/contadorglobal/1`, `/contadorglobal/2`… |
+| `app/rickymorty.js` | `/rickymorty` |
+| `app/+not-found.js` | cualquier URL desconocida (404) |
+
+* Un archivo `index.js` dentro de una carpeta responde a la URL de la carpeta:
+  `app/contador/index.js` → `/contador`.
+* Los segmentos dinámicos van entre corchetes: `app/contadorglobal/[id].js`
+  responde a `/contadorglobal/:id` y el valor se lee con `useLocalSearchParams()`.
+* `+not-found.js` es el comodín: equivale al `path: '*'` de react-dam.
+* Los archivos fuera de `app/` (todo `src/`) no crean rutas.
+
+Aplicado en este paso: `app/contador.js` se ha movido con `git mv` a
+`app/contador/index.js` (la URL `/contador` no cambia). Así la carpeta
+`contador/` queda preparada para colgarle subrutas, por ejemplo
+`app/contador/detalle.js` → `/contador/detalle`.
+
+**Comprobación:** `npm run build:web` muestra la ruta `/contador` igual que
+antes y `/contador` sigue cargando la pantalla del contador.
 
 <!-- siguiente-paso -->
