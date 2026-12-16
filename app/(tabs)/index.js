@@ -1,15 +1,19 @@
 /**
- * @fileoverview Pantalla de inicio (`app/index.js`, ruta `/`).
+ * @fileoverview Pantalla de inicio (`app/(tabs)/index.js`, ruta `/`).
  *
- * Clon de `src/pages/Home.jsx` de react-dam.
+ * Clon de `src/pages/Home.jsx` de react-dam. Además del mensaje de bienvenida
+ * muestra las dos formas de navegar con Expo Router:
+ *   - imperativa: `router.push()` y `router.back()` desde un `onPress`;
+ *   - declarativa: el componente `<Link>`.
  */
 
-import { Text, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Link, router } from 'expo-router';
 import MainLayout from '../../src/layouts/MainLayout';
 import { colores } from '../../src/theme/colores';
 
 /**
- * Ruta `/`: mensaje de bienvenida.
+ * Ruta `/`: mensaje de bienvenida y botones de navegación de ejemplo.
  *
  * @returns {JSX.Element} Pantalla de inicio.
  */
@@ -20,6 +24,35 @@ export default function Home() {
       <Text style={styles.texto}>
         Clon de react-dam hecho con React Native y Expo Router.
       </Text>
+
+      <View style={styles.acciones}>
+        {/* Navegación imperativa: se ejecuta al pulsar */}
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+          onPress={() => router.push('/contador')}
+        >
+          <Text style={styles.textoBoton}>Ir al contador (router.push)</Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+          onPress={() => router.back()}
+        >
+          <Text style={styles.textoBoton}>Volver a la pantalla anterior (router.back)</Text>
+        </Pressable>
+
+        {/* Navegación declarativa: <Link> se comporta como un enlace */}
+        <Link href="/rickymorty" asChild>
+          <Pressable
+            accessibilityRole="link"
+            style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+          >
+            <Text style={styles.textoBoton}>Ir a Rick y Morty (&lt;Link&gt;)</Text>
+          </Pressable>
+        </Link>
+      </View>
     </MainLayout>
   );
 }
@@ -36,5 +69,26 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colores.textoSecundario,
     textAlign: 'center',
+  },
+  acciones: {
+    marginTop: 22,
+    gap: 10,
+    alignItems: 'center',
+  },
+  boton: {
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    backgroundColor: colores.superficie,
+    borderWidth: 1,
+    borderColor: colores.acento,
+  },
+  botonPulsado: {
+    backgroundColor: colores.acentoSuave,
+  },
+  textoBoton: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colores.acentoFuerte,
   },
 });

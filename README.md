@@ -315,4 +315,39 @@ app ya tiene su menú en `MainLayout`; además el Drawer necesita
 **Comprobación:** `npm run build:web` termina sin errores y las URLs `/`,
 `/contador`, `/contadorcustom` y `/rickymorty` siguen siendo las mismas.
 
+### Paso 1.4 — Navegación imperativa y declarativa
+
+Hay dos formas de moverse entre pantallas:
+
+* **Imperativa (desde código):** `router.push('/ruta')` navega a una ruta,
+  `router.back()` vuelve a la anterior, `router.replace('/ruta')` sustituye la
+  actual y `router.push({ pathname, params })` envía parámetros.
+* **Declarativa (con componentes):** `<Link href="/ruta">` es un enlace; con
+  `asChild` aplica su comportamiento al hijo (`<Pressable>`, `<Text>`…).
+
+```jsx
+import { router, Link } from 'expo-router';
+
+// Imperativa: dentro de un onPress
+<Pressable onPress={() => router.push('/contador')}>
+  <Text>Ir al contador</Text>
+</Pressable>
+<Pressable onPress={() => router.back()}>
+  <Text>Volver</Text>
+</Pressable>
+
+// Declarativa
+<Link href="/rickymorty" asChild>
+  <Pressable><Text>Ir a Rick y Morty</Text></Pressable>
+</Link>
+```
+
+Aplicado en `app/(tabs)/index.js` (Home): se han añadido tres botones, dos que
+usan `router.push()` y `router.back()` y un tercero con `<Link asChild>`.
+El menú de `MainLayout` ya usaba `<Link>` para todas sus entradas.
+
+**Comprobación:** desde `/`, pulsar «Ir al contador» lleva a `/contador`;
+«Volver a la pantalla anterior» regresa a `/`; «Ir a Rick y Morty» abre
+`/rickymorty`.
+
 <!-- siguiente-paso -->
