@@ -228,4 +228,32 @@ estructura).
 **Comprobación:** tras el comando aparecen `package.json`, `app.json`,
 `assets/`, `node_modules/` y `App.js`.
 
+### Paso 0.3 — Instalar librerías con `npx expo install`
+
+> ⚠️ **Regla de oro:** usa siempre `npx expo install <paquete>` en lugar de
+> `npm install <paquete>`. Expo consulta la versión del SDK (58) y elige la
+> versión compatible de cada librería; con `npm install` podrías romper la
+> compilación nativa.
+
+```bash
+npx expo install @react-native-async-storage/async-storage expo-secure-store \
+  @tanstack/react-query react-native-reanimated react-native-worklets \
+  react-native-gesture-handler
+```
+
+Se instalan las librerías que usan los temas 4, 5 y 9 del temario:
+
+| Paquete | Para qué | Tema |
+| :--- | :--- | :--- |
+| `@react-native-async-storage/async-storage` | Persistir el contador global en el dispositivo. | 4 |
+| `expo-secure-store` | Guardar secretos cifrados (en este clon no se usa: ver Tema 4). | 4 |
+| `@tanstack/react-query` | Caché y estados de peticiones a la API. | 5 |
+| `react-native-reanimated` | Animaciones en el hilo nativo. | 9 |
+| `react-native-worklets` | Requisito de Reanimated 4. | 9 |
+| `react-native-gesture-handler` | Gestos nativos (arrastrar, pulsar…). | 9 |
+
+`expo install` añade además el plugin `expo-secure-store` a `app.json`.
+
+**Comprobación:** `npx expo-doctor` no marca dependencias incompatibles.
+
 <!-- siguiente-paso -->
