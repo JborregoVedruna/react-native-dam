@@ -230,4 +230,37 @@ ya envuelven sus textos en `<Text>`. Sirva como ejemplo `app/contadorglobal/[id]
 **Comprobación:** `npm run build:web` compila sin avisos de texto suelto y la
 app arranca sin errores en Expo Go.
 
+### Paso 2.3 — Entrada de texto con `<TextInput>`
+
+`<TextInput>` es el equivalente nativo a `<input>` (y `<textarea>`). Cambia la
+forma de leer lo que se escribe:
+
+| Web (`react-dam`) | React Native |
+| :--- | :--- |
+| `<input value={v} onChange={(e) => setV(e.target.value)} />` | `<TextInput value={v} onChangeText={setV} />` |
+| `<textarea>` | `<TextInput multiline numberOfLines={4} />` |
+| `type="password"` | `secureTextEntry` |
+| — | `keyboardType="numeric"` / `"email-address"` / `"phone-pad"` |
+| `placeholder` + CSS | `placeholder` + `placeholderTextColor` |
+
+```jsx
+const [nombre, setNombre] = useState('');
+
+<TextInput
+  value={nombre}
+  onChangeText={setNombre}
+  placeholder="Escribe tu nombre"
+  placeholderTextColor={colores.textoSecundario}
+  autoCapitalize="words"
+/>
+<Text>Hola, {nombre}</Text>
+```
+
+Aplicado en `app/index.js` (Home): se ha añadido un `<TextInput>` controlado
+para el nombre y un `<Text>` de saludo que se actualiza al escribir. El
+`accessibilityLabel` describe el campo a los lectores de pantalla.
+
+**Comprobación:** en `/`, escribir en el campo actualiza el saludo «Hola, … 👋»
+y, si se borra, vuelve el texto de ayuda.
+
 <!-- siguiente-paso -->
