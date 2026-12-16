@@ -247,4 +247,72 @@ registrados.
 **Comprobación:** `npm run build:web` sigue sacando las 7 rutas y el HTML de
 `/` mantiene el título de la pestaña.
 
+### Paso 1.3 — Stack, Tabs y Drawer: tres formas de navegar
+
+Expo Router no tiene una única forma de navegar: se monta un **layout** (un
+*navigator*) y ese layout decide cómo se presentan las pantallas.
+
+| Layout | Aspecto en pantalla | Cuándo usarlo |
+| :--- | :--- | :--- |
+| **Stack** | Pila: una pantalla encima de otra, con cabecera, botón «Atrás» y animación al entrar y salir. | Flujo lista → detalle y pantallas que se abren sobre la anterior. Es el de `app/_layout.js`. |
+| **Tabs** | Barra fija (normalmente abajo) con secciones hermanas; cada pestaña mantiene su historial. | Secciones de primer nivel que se cambian todo el rato: Inicio, Contador, Custom, Rick y Morty. |
+| **Drawer** | Panel lateral deslizante que se abre con un gesto o con el botón de la cabecera. | Muchas secciones o menú de hamburguesa. |
+
+Lo habitual es **combinarlos**: el `Stack` raíz contiene una pantalla `(tabs)` y
+dentro de la carpeta `(tabs)` va otro `_layout.js` con las pestañas. Es lo que
+se ha aplicado en este paso:
+
+```text
+app/
+├── _layout.js                 # Stack raíz + proveedores
+├── (tabs)/                    # Grupo: los paréntesis NO añaden nada a la URL
+│   ├── _layout.js             # <Tabs> con las 4 pestañas
+│   ├── index.js               # "/"            (pestaña Inicio)
+│   ├── contador/index.js      # "/contador"    (pestaña Contador)
+│   ├── contadorcustom.js      # "/contadorcustom"
+│   └── rickymorty.js          # "/rickymorty"
+├── contadorglobal/[id].js     # "/contadorglobal/1" (se apila sobre las pestañas)
+└── +not-found.js              # 404
+```
+
+```jsx
+// app/(tabs)/_layout.js
+import { Tabs } from 'expo-router';
+
+export default function TabsLayout() {
+  return (
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colores.acentoFuerte }}>
+      <Tabs.Screen name="index" options={{ title: 'Inicio' }} />
+      <Tabs.Screen name="contador/index" options={{ title: 'Contador' }} />
+      <Tabs.Screen name="contadorcustom" options={{ title: 'Custom' }} />
+      <Tabs.Screen name="rickymorty" options={{ title: 'Rick y Morty' }} />
+    </Tabs>
+  );
+}
+```
+
+Se movieron las cuatro pantallas con `git mv` (la URL no cambia) y en
+`app/_layout.js` el `Stack` ahora solo declara `(tabs)`, `contadorglobal/[id]` y
+`+not-found`.
+
+**Drawer (no implementado).** Se importa de `expo-router/drawer` y sustituiría
+al `Stack` raíz:
+
+```jsx
+import { Drawer } from 'expo-router/drawer';
+
+<Drawer>
+  <Drawer.Screen name="(tabs)" options={{ title: 'Inicio' }} />
+  <Drawer.Screen name="contadorglobal/[id]" options={{ title: 'Contador global' }} />
+</Drawer>
+```
+
+No se ha aplicado porque añade complejidad sin aportar nada a este clon, y la
+app ya tiene su menú en `MainLayout`; además el Drawer necesita
+`react-native-reanimated`, `react-native-worklets` y `react-native-gesture-handler`
+(se usan en la rama `tema-9`).
+
+**Comprobación:** `npm run build:web` termina sin errores y las URLs `/`,
+`/contador`, `/contadorcustom` y `/rickymorty` siguen siendo las mismas.
+
 <!-- siguiente-paso -->

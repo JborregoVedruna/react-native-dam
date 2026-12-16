@@ -9,9 +9,9 @@
  */
 
 import { Text, StyleSheet } from 'react-native';
-import MainLayout from '../../src/layouts/MainLayout';
-import Contador from '../../src/components/Contador';
-import { colores } from '../../src/theme/colores';
+import MainLayout from '../../../src/layouts/MainLayout';
+import Contador from '../../../src/components/Contador';
+import { colores } from '../../../src/theme/colores';
 
 /**
  * Ruta `/contador`: muestra un `Contador` con estado local.

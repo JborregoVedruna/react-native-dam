@@ -5,8 +5,8 @@
  */
 
 import { Text, StyleSheet } from 'react-native';
-import MainLayout from '../src/layouts/MainLayout';
-import { colores } from '../src/theme/colores';
+import MainLayout from '../../src/layouts/MainLayout';
+import { colores } from '../../src/theme/colores';
 
 /**
  * Ruta `/`: mensaje de bienvenida.

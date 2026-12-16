@@ -26,23 +26,22 @@ export default function RootLayout() {
       {/* Paso 2: CountProvider comparte el contador global con todas las pantallas. */}
       <CountProvider>
         <StatusBar style="dark" />
-        {/* Paso 3: Stack de Expo Router. Cada pantalla dibuja su propia cabecera
-            (MainLayout), por eso ocultamos la cabecera nativa del Stack; aun así
-            registramos cada pantalla con su título por si se activa más adelante. */}
+        {/* Paso 3: Stack de Expo Router. La pantalla "(tabs)" agrupa las secciones
+            principales con barra de pestañas; el resto de rutas se apilan encima.
+            Cada pantalla dibuja su propia cabecera (MainLayout), por eso ocultamos
+            la cabecera nativa del Stack; aun así registramos cada pantalla con su
+            título por si se activa más adelante. */}
         <Stack
           screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: colores.fondo },
           }}
         >
-          <Stack.Screen name="index" options={{ title: 'Inicio' }} />
-          <Stack.Screen name="contador/index" options={{ title: 'Contador' }} />
-          <Stack.Screen name="contadorcustom" options={{ title: 'Contador custom' }} />
+          <Stack.Screen name="(tabs)" options={{ title: 'Inicio' }} />
           <Stack.Screen
             name="contadorglobal/[id]"
             options={{ title: 'Contador global' }}
           />
-          <Stack.Screen name="rickymorty" options={{ title: 'Rick y Morty' }} />
           <Stack.Screen name="+not-found" options={{ title: 'Página no encontrada' }} />
         </Stack>
       </CountProvider>
