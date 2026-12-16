@@ -5,9 +5,11 @@
  * muestra las dos formas de navegar con Expo Router:
  *   - imperativa: `router.push()` y `router.back()` desde un `onPress`;
  *   - declarativa: el componente `<Link>`.
+ * Y un campo para enviar parámetros a `/contadorglobal/[id]`.
  */
 
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Link, router } from 'expo-router';
 import MainLayout from '../../src/layouts/MainLayout';
 import { colores } from '../../src/theme/colores';
@@ -18,6 +20,17 @@ import { colores } from '../../src/theme/colores';
  * @returns {JSX.Element} Pantalla de inicio.
  */
 export default function Home() {
+  // Paso 1: Id que se enviará como parámetro a la ruta dinámica /contadorglobal/[id].
+  const [idGlobal, setIdGlobal] = useState('1');
+
+  // Paso 2: Navegar con parámetros usando la forma objeto de router.push().
+  const irAContadorGlobal = () => {
+    router.push({
+      pathname: '/contadorglobal/[id]',
+      params: { id: idGlobal.trim() || '1' },
+    });
+  };
+
   return (
     <MainLayout>
       <Text style={styles.titulo}>BIENVENIDOS A MI PAGINA DE APUNTES</Text>
@@ -52,6 +65,28 @@ export default function Home() {
             <Text style={styles.textoBoton}>Ir a Rick y Morty (&lt;Link&gt;)</Text>
           </Pressable>
         </Link>
+
+        {/* Parámetros de ruta: id + botón que navega a /contadorglobal/<id> */}
+        <View style={styles.filaParametro}>
+          <Text style={styles.etiqueta}>Id del contador global:</Text>
+          <TextInput
+            style={styles.input}
+            value={idGlobal}
+            onChangeText={setIdGlobal}
+            placeholder="1"
+            keyboardType="numeric"
+            accessibilityLabel="Id del contador global"
+          />
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+          onPress={irAContadorGlobal}
+        >
+          <Text style={styles.textoBoton}>
+            Ir a /contadorglobal/{idGlobal.trim() || '1'} (con params)
+          </Text>
+        </Pressable>
       </View>
     </MainLayout>
   );
@@ -90,5 +125,26 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: colores.acentoFuerte,
+  },
+  filaParametro: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  etiqueta: {
+    fontSize: 14,
+    color: colores.texto,
+  },
+  input: {
+    width: 64,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    fontSize: 15,
+    textAlign: 'center',
+    color: colores.textoTitulo,
+    backgroundColor: colores.superficie,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    borderRadius: 10,
   },
 });

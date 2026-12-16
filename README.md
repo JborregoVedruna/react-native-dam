@@ -350,4 +350,31 @@ El menú de `MainLayout` ya usaba `<Link>` para todas sus entradas.
 «Volver a la pantalla anterior» regresa a `/`; «Ir a Rick y Morty» abre
 `/rickymorty`.
 
+### Paso 1.5 — Parámetros de ruta (`useLocalSearchParams`)
+
+Para enviar datos a otra pantalla se pasan como parámetros de ruta y la
+pantalla de destino los lee con `useLocalSearchParams()` (siempre llegan como
+`string`, o array de `string` si el parámetro se repite):
+
+```jsx
+// Pantalla que navega: "/contadorglobal/2"
+router.push({ pathname: '/contadorglobal/[id]', params: { id: '2' } });
+// Equivale a: router.push('/contadorglobal/2')
+
+// Pantalla de destino: app/contadorglobal/[id].js
+import { useLocalSearchParams } from 'expo-router';
+const { id } = useLocalSearchParams();   // "2"
+```
+
+Aplicado en `app/(tabs)/index.js` (Home): se ha añadido un `TextInput` para
+escribir el id y un botón que ejecuta
+`router.push({ pathname: '/contadorglobal/[id]', params: { id } })`.
+La pantalla `app/contadorglobal/[id].js` ya leía el parámetro con
+`useLocalSearchParams()` (el equivalente a `useParams()` de react-dam) y lo
+muestra: «Este es el contador con id: …».
+
+**Comprobación:** en `/`, escribir `7` y pulsar «Ir a /contadorglobal/7»; se
+abre la pantalla del contador global con «id: 7». Al cambiar el id (1 → 2) el
+contador global conserva su valor porque el estado vive en el Provider.
+
 <!-- siguiente-paso -->
