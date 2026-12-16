@@ -284,4 +284,39 @@ Aplicado en `package.json`: dos scripts extra que envuelven opciones útiles.
 **Comprobación:** el QR aparece y al abrirlo en Expo Go se ve la pantalla
 «BIENVENIDOS A MI PAGINA DE APUNTES».
 
+### Paso 0.5 — Estructura del proyecto: `app/` y `src/`
+
+```text
+react-native-dam/
+├── app/                        # Solo pantallas: cada archivo es una ruta
+│   ├── _layout.js              # Stack + proveedores globales
+│   ├── index.js                # Ruta "/"
+│   ├── contador.js             # Ruta "/contador"
+│   ├── contadorcustom.js       # Ruta "/contadorcustom"
+│   ├── contadorglobal/[id].js  # Ruta "/contadorglobal/:id"
+│   ├── rickymorty.js           # Ruta "/rickymorty"
+│   └── +not-found.js           # Ruta 404
+├── src/                        # Código que NO es una ruta
+│   ├── components/             # Boton, Contador, ContadorCustom, ContadorGlobal, RickYMortyList
+│   ├── context/                # CountContext y CountProvider
+│   ├── customhooks/            # useCounter
+│   ├── data/                   # Datos estáticos (navegacion.js)
+│   ├── layouts/                # MainLayout
+│   └── theme/                  # colores.js
+├── assets/                     # Icono, splash e imágenes
+├── app.json                    # Configuración de la app
+└── package.json                # Scripts y dependencias
+```
+
+Regla: **`app/` solo contiene pantallas**; todo lo demás va en `src/` para que
+Expo Router no lo convierta en una URL. Crear un archivo puntual es crear una
+ruta.
+
+Aplicado en este paso: los enlaces del menú que estaban dentro de
+`MainLayout.js` se han movido a `src/data/navegacion.js`
+(`ENLACES_NAVEGACION`), un ejemplo de dato que no es pantalla y debe vivir en
+`src/`.
+
+**Comprobación:** `npm run build:web` sigue generando las mismas rutas.
+
 <!-- siguiente-paso -->
