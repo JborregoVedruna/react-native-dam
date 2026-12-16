@@ -1,0 +1,177 @@
+# react-native-dam
+
+Clon en **React Native (Expo SDK 58)** del proyecto `react-dam`: la misma app de
+apuntes (contador local, contador con hook propio, contador global con contexto,
+lista paginada de Rick y Morty, ruta 404 y layout con cabecera, navegación y pie),
+pero con componentes nativos y **Expo Router** en lugar de `react-router-dom`.
+
+Este README es una **guía paso a paso**: cada commit del repositorio añade aquí
+la sección con lo que se ha hecho y cómo comprobarlo.
+
+## Cómo está organizado el repositorio
+
+* **`master`**: proyecto base, es decir, el clon de `react-dam` ya funcionando.
+* **`tema-0` … `tema-9`**: una rama por cada tema del temario de React Native.
+  Cada rama sale de `master` y tiene **un commit por punto** del tema; en cada
+  commit se aplica el punto en el código y se añade su paso a esta guía.
+* Si un punto no tiene sentido en este proyecto, se hace igualmente el commit
+  explicando en la guía por qué no se ha implementado.
+
+```bash
+git branch -a          # ver master y las ramas tema-*
+git checkout tema-4    # probar lo hecho en un tema
+git log --oneline      # ver el commit de cada punto
+```
+
+## Cómo ejecutar la app
+
+```bash
+npm install            # instalar dependencias
+npm start              # servidor de desarrollo (QR para Expo Go)
+npm run android        # abrir en Android (emulador o dispositivo)
+npm run web            # versión web en el navegador
+npm run build:web      # exportar la web estática a dist/
+```
+
+## Equivalencias con react-dam (Web → React Native)
+
+| react-dam (web) | react-native-dam | Diferencia clave |
+| :--- | :--- | :--- |
+| `src/main.jsx` + `App.jsx` | `app/_layout.js` + `app/index.js` | El punto de entrada es `expo-router/entry`; cada archivo de `app/` es una ruta. |
+| `react-router-dom` (`createBrowserRouter`, `RouterProvider`) | `expo-router` (`<Stack>`, `<Link>`, `router`, `useLocalSearchParams`) | Enrutamiento basado en archivos: no hay tabla de rutas escrita a mano. |
+| `src/layouts/MainLayout.jsx` (`<Outlet/>`) | `src/layouts/MainLayout.js` (`children`) | La cabecera, el `<main>` y el pie pasan a `<View>`, `<ScrollView>` y `<Text>`. |
+| `src/pages/*.jsx` | `app/*.js` | `Home` → `app/index.js`, `ContadorGlobalPage` → `app/contadorglobal/[id].js`, `NotFoundPage` → `app/+not-found.js`. |
+| `<div>`, `<span>`, `<button>`, `<h2>`, `<ul>` | `<View>`, `<Text>`, `<Pressable>`, `<Text>`, `<FlatList>` | No hay HTML: todo texto va dentro de `<Text>`. |
+| `src/components/*.jsx` | `src/components/*.js` | Misma lógica; `<div style={{border}}>` → `<View style={styles.tarjeta}>`. |
+| `src/context/CountContext/*` | `src/context/CountContext/*` | Idéntico: `createContext` + Provider en `app/_layout.js`. |
+| `src/customhooks/useCounter.js` | `src/customhooks/useCounter.js` | Idéntico. |
+| `src/index.css` y `src/App.css` | `src/theme/colores.js` + `StyleSheet.create` | Los estilos son objetos de JavaScript, sin CSS ni clases. |
+
+## Guía paso a paso
+
+### Paso base 1 — Crear el proyecto con `create-expo-app`
+
+Se parte de la plantilla en blanco (JavaScript, sin Expo Router todavía):
+
+```bash
+npx create-expo-app@latest react-native-dam --template blank
+```
+
+Esto genera `App.js`, `index.js`, `app.json`, `assets/` y `package.json` con
+`expo`, `react` y `react-native` en las versiones del SDK 58, e instala las
+dependencias. El repositorio se inicializa con un commit inicial.
+
+### Paso base 2 — Instalar Expo Router y configurarlo
+
+Se añaden Expo Router, sus dependencias de navegación y las de web:
+
+```bash
+npx expo install expo-router react-native-safe-area-context react-native-screens \
+  expo-linking expo-constants expo-status-bar react-dom react-native-web @expo/metro-runtime
+```
+
+Cambios de configuración:
+
+* `package.json`: `"main": "expo-router/entry"` (el punto de entrada pasa a ser
+  Expo Router) y script `"build:web": "expo export --platform web"`.
+* `app.json`: `"scheme": "reactnativedam"` (esquema de enlaces profundos) y en
+  `web`: `"output": "static"` y `"bundler": "metro"`. Los plugins `expo-router`
+  y `expo-status-bar` los añade `expo install` automáticamente.
+* Se borran `App.js` e `index.js` de la plantilla: ahora las pantallas viven en
+  `app/`.
+
+### Paso base 3 — Crear la estructura `app/` + `src/`
+
+```
+react-native-dam/
+├── app/                              # Solo pantallas: cada archivo es una ruta
+│   ├── _layout.js                    # Stack + SafeAreaProvider + CountProvider
+│   ├── index.js                      # Ruta "/" (Home)
+│   ├── contador.js                   # Ruta "/contador"
+│   ├── contadorcustom.js             # Ruta "/contadorcustom"
+│   ├── contadorglobal/[id].js        # Ruta "/contadorglobal/:id"
+│   ├── rickymorty.js                 # Ruta "/rickymorty"
+│   └── +not-found.js                 # Cualquier URL desconocida (404)
+├── src/                              # Código que no es una ruta
+│   ├── components/                   # Boton, Contador, ContadorCustom, ContadorGlobal, RickYMortyList
+│   ├── context/CountContext/         # CountContext y CountProvider
+│   ├── customhooks/                  # useCounter
+│   ├── layouts/                      # MainLayout
+│   └── theme/                        # colores
+├── assets/                           # Icono, splash e imágenes
+├── app.json
+└── package.json
+```
+
+`app/` solo contiene pantallas: cada archivo se convierte en una URL. Todo lo
+demás (componentes, contexto, hooks, tema) va en `src/` para que Expo Router no
+lo trate como una ruta.
+
+| Archivo de `app/` | URL que genera |
+| :--- | :--- |
+| `app/index.js` | `/` |
+| `app/contador.js` | `/contador` |
+| `app/contadorcustom.js` | `/contadorcustom` |
+| `app/contadorglobal/[id].js` | `/contadorglobal/1`, `/contadorglobal/2`… |
+| `app/rickymorty.js` | `/rickymorty` |
+| `app/+not-found.js` | cualquier ruta desconocida (error 404) |
+
+### Paso base 4 — Portar el layout (`MainLayout`)
+
+`src/layouts/MainLayout.js` reproduce el marco de react-dam:
+
+* **Cabecera:** marca `MyApp` (enlace a `/`), botón `← Atrás` que aparece
+  cuando `router.canGoBack()` es `true` y barra de navegación con los mismos
+  enlaces de react-dam. En móvil la barra es un `<ScrollView horizontal>`.
+* **Cuerpo:** `<ScrollView>` con el contenido de la pantalla (o un `<View>` si
+  la pantalla recibe `scroll={false}`, como la lista de Rick y Morty).
+* **Pie:** «Derechos reservados..».
+* Los enlaces usan `<Link href="/..." asChild>` envolviendo un `<Pressable>`, y
+  la ruta activa se resalta con `usePathname()`.
+* Todo el marco va dentro de `<SafeAreaView edges={['top', 'bottom']}>` para no
+  quedar bajo la muesca ni la barra de gestos.
+
+### Paso base 5 — Portar los componentes y páginas
+
+* **`Contador.js`**: mismas props que en react-dam (`children`, `withDec`,
+  `initialValue`); el estado es `useState` y el valor se pinta en verde si es
+  par y en rojo si es impar.
+* **`ContadorCustom.js`** y **`src/customhooks/useCounter.js`**: el hook devuelve
+  `[count, increment, decrement, reset]`.
+* **`CountContext.js`** + **`CountProvider.js`**: estado global del contador,
+  montado en `app/_layout.js` para que lo compartan todas las pantallas.
+* **`ContadorGlobal.js`**: lee `{ count, setCount }` con `useContext`.
+* **`RickYMortyList.js`**: pide `https://rickandmortyapi.com/api/character/?page=N`
+  con `useEffect` + `fetch`, muestra `ActivityIndicator` mientras carga y pinta
+  los resultados con `<FlatList>`, con botones Anterior/Siguiente.
+* **`app/contadorglobal/[id].js`**: lee el parámetro `id` con
+  `useLocalSearchParams()` (equivalente a `useParams()` en react-dam).
+
+### Paso base 6 — Comprobar que arranca
+
+```bash
+npm run build:web      # genera dist/ con una página por ruta
+npm start              # y abrir en Expo Go / Android / web
+```
+
+Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
+`/contadorglobal/1`, `/contadorglobal/2`, `/rickymorty` y una URL cualquiera
+(404). El contador global mantiene el valor al pasar de `/contadorglobal/1` a
+`/contadorglobal/2` porque el estado vive en el Provider de la raíz.
+
+## Ramas del temario
+
+| Rama | Tema | Puntos |
+| :--- | :--- | :--- |
+| `tema-0` | Crear el proyecto e instalar dependencias | pendiente |
+| `tema-1` | Navegación con Expo Router | pendiente |
+| `tema-2` | Componentes nativos | pendiente |
+| `tema-3` | Estilos y Flexbox | pendiente |
+| `tema-4` | Persistencia local | pendiente |
+| `tema-5` | TanStack Query | pendiente |
+| `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
+| `tema-7` | Compilar el APK | pendiente |
+| `tema-8` | Despliegue en GitHub Pages | pendiente |
+| `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+<!-- siguiente-paso -->
