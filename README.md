@@ -263,4 +263,43 @@ para el nombre y un `<Text>` de saludo que se actualiza al escribir. El
 **Comprobación:** en `/`, escribir en el campo actualiza el saludo «Hola, … 👋»
 y, si se borra, vuelve el texto de ayuda.
 
+### Paso 2.4 — Interacción táctil con `<Pressable>`
+
+`<Pressable>` sustituye a `<button>` y a `onClick`. Todo lo táctil pasa por
+`onPress`, y para el feedback visual se le puede pasar una **función** al
+`style` que recibe `{ pressed }`:
+
+```jsx
+<Pressable
+  onPress={() => confirmar()}
+  style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+  android_ripple={{ color: 'rgba(124, 58, 237, 0.10)' }}
+  hitSlop={8}
+>
+  <Text style={styles.textoBoton}>Confirmar</Text>
+</Pressable>
+```
+
+| Prop | Para qué | Equivalente web |
+| :--- | :--- | :--- |
+| `onPress` | Acción al soltar tras pulsar. | `onClick` |
+| `style={({ pressed }) => [...]}` | Cambia el estilo mientras se mantiene pulsado. | `:active` (CSS) |
+| `android_ripple` | Onda de tinta Material en Android. | — |
+| `hitSlop` | Amplía la zona táctil sin agrandar el botón. | — |
+| `disabled` | Desactiva el botón (y bloquea `onPress`). | `disabled` |
+| `accessibilityRole="button"` | Anuncia el rol a los lectores de pantalla. | `role="button"` |
+
+Ojo: **`<Pressable>` no es un `<button>`**; no tiene texto propio, así que el
+texto va dentro de un `<Text>`. Otra diferencia: en móvil no existe `:hover`,
+por eso el estado pulsado se pinta con `pressed`.
+
+Aplicado en `src/components/Boton.js`, que usan todos los contadores y los
+botones de la app: se ha añadido `android_ripple`, `hitSlop={8}`,
+`accessibilityState={{ disabled }}`, `overflow: 'hidden'` (para que la onda
+respete las esquinas redondeadas) y altura mínima táctil de 44 px. El feedback
+con `pressed` ya lo tenía.
+
+**Comprobación:** al pulsar los botones `+`, `-` y `reset`, el botón cambia de
+color mientras se mantiene pulsado y en Android aparece la onda.
+
 <!-- siguiente-paso -->
