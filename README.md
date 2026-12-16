@@ -256,4 +256,32 @@ Se instalan las librerías que usan los temas 4, 5 y 9 del temario:
 
 **Comprobación:** `npx expo-doctor` no marca dependencias incompatibles.
 
+### Paso 0.4 — Arrancar el servidor: `npx expo start` y Expo Go
+
+```bash
+npx expo start        # o: npm start
+```
+
+* Aparece un **código QR**. En Android se escanea desde la app **Expo Go**; en
+  iPhone, con la cámara del sistema.
+* El móvil descarga el bundle por la red local y se activa **Fast Refresh**:
+  cada cambio en el código se ve al instante en el teléfono.
+* Teclas de la terminal: `a` abre Android, `i` abre iOS (solo macOS), `w` abre
+  la versión web en el navegador y `r` recarga la app.
+
+Aplicado en `package.json`: dos scripts extra que envuelven opciones útiles.
+
+```json
+"start:clear": "expo start --clear",
+"start:tunnel": "expo start --tunnel"
+```
+
+* `npm run start:clear` limpia la caché de Metro (útil cuando un cambio no se
+  refleja).
+* `npm run start:tunnel` publica el servidor por un túnel, para cuando el móvil
+  y el ordenador no están en la misma red.
+
+**Comprobación:** el QR aparece y al abrirlo en Expo Go se ve la pantalla
+«BIENVENIDOS A MI PAGINA DE APUNTES».
+
 <!-- siguiente-paso -->
