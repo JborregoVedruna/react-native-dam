@@ -23,5 +23,8 @@
     "web": "expo start --web",
     "build:web": "expo export --platform web"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "private": true
 }

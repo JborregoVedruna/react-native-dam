@@ -163,7 +163,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 
 | Rama | Tema | Puntos |
 | :--- | :--- | :--- |
-| `tema-0` | Crear el proyecto e instalar dependencias | pendiente |
+| `tema-0` | Crear el proyecto e instalar dependencias | ✅ en la rama `tema-0` |
 | `tema-1` | Navegación con Expo Router | pendiente |
 | `tema-2` | Componentes nativos | pendiente |
 | `tema-3` | Estilos y Flexbox | pendiente |
@@ -173,5 +173,32 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 0: Crear el proyecto e instalar dependencias
+
+### Paso 0.1 — Requisitos previos
+
+Antes de escribir código hay que preparar el entorno:
+
+* **Node.js LTS** (22 o superior: es lo que exige Expo SDK 58). Incluye `npm` y `npx`.
+* **Git** para clonar el repositorio.
+* **Un editor**: VS Code con las extensiones *Expo Tools* y *React Native Tools*.
+* **Expo Go** en el móvil (App Store o Google Play) para probar la app escaneando un QR. No es una extensión del editor: es la app del teléfono.
+* **Emuladores**: solo si quieres probar sin teléfono físico (se explica en el paso OPTIONAL final del tema).
+
+```bash
+node -v        # debe ser v22 o superior
+npm -v
+git --version
+```
+
+Aplicado en este proyecto:
+
+* `.nvmrc` fija la versión de Node (`22`) para quien use `nvm`.
+* `package.json` añade `"engines": { "node": ">=22" }`.
+
+**Comprobación:** `node -v` muestra una versión 22 o superior.
 
 <!-- siguiente-paso -->
