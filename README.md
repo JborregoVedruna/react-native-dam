@@ -201,4 +201,31 @@ Aplicado en este proyecto:
 
 **Comprobación:** `node -v` muestra una versión 22 o superior.
 
+### Paso 0.2 — Crear el proyecto con `create-expo-app` y elegir plantilla
+
+`npx` descarga y ejecuta la herramienta oficial sin instalarla de forma global:
+
+```bash
+npx create-expo-app@latest react-native-dam --template blank
+```
+
+Plantillas disponibles:
+
+| Plantilla | Qué crea |
+| :--- | :--- |
+| `default` | Expo Router, TypeScript y una pantalla de ejemplo. |
+| `blank` | Proyecto mínimo en JavaScript con `App.js` y sin navegación. **La usada aquí.** |
+| `blank-typescript` | Igual que `blank` pero con TypeScript. |
+| `tabs` | Proyecto con pestañas ya configuradas con Expo Router. |
+| `bare-minimum` | Proyecto mínimo que además genera las carpetas nativas `android/` e `ios/`. |
+
+En este repositorio el comando ya se ejecutó en `master` (commit *«Initial
+commit»* de la plantilla, más el paso base 1 de la guía). En esta rama no se
+repite: se documenta para poder reconstruir el proyecto desde cero. Lo que sí
+se aplica en este repositorio son los pasos siguientes (dependencias, scripts y
+estructura).
+
+**Comprobación:** tras el comando aparecen `package.json`, `app.json`,
+`assets/`, `node_modules/` y `App.js`.
+
 <!-- siguiente-paso -->
