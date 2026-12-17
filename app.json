@@ -26,6 +26,9 @@
       "output": "static",
       "bundler": "metro"
     },
+    "experiments": {
+      "baseUrl": "/react-native-dam"
+    },
     "plugins": [
       "expo-router",
       "expo-status-bar",

@@ -171,7 +171,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-5` | TanStack Query | ✅ en la rama `tema-5` |
 | `tema-6` | Área segura, teclado y ciclo de vida | ✅ en la rama `tema-6` |
 | `tema-7` | Compilar el APK | ✅ en la rama `tema-7` |
-| `tema-8` | Despliegue en GitHub Pages | pendiente |
+| `tema-8` | Despliegue en GitHub Pages | ✅ en la rama `tema-8` |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
 
 ---
@@ -1757,5 +1757,144 @@ tema (pasos 7.1 a 7.5) ya permite instalar el APK en cualquier móvil Android.
 **Comprobación:** `eas.json` es JSON válido y `npx eas-cli@latest build:configure`
 no necesita cambios; tras `eas build` aparecen los enlaces de descarga del APK
 (`preview`) o del `.aab`/`.ipa` (`production`).
+
+---
+
+## Tema 8: Despliegue en GitHub Pages
+
+### Paso 8.1 — `app.json`: salida web estática y ruta base (`baseUrl`)
+
+La app ya está preparada para exportarse como web (`npm run build:web`):
+
+* `expo.web.output: "static"`: Expo genera un **HTML por cada ruta** (`/`,
+  `/contador`, `/rickymorty`…) más los assets JS/CSS en `_expo/static/`.
+* `expo.web.bundler: "metro"`: usa Metro también para web.
+
+GitHub Pages publica los repositorios de proyecto en una **subcarpeta**:
+`https://usuario.github.io/<repo>/`, no en la raíz del dominio. Por eso hay que
+decirle a Expo cuál es esa subcarpeta:
+
+```json
+// app.json (este proyecto)
+{
+  "expo": {
+    "web": { "output": "static", "bundler": "metro" },
+    "experiments": { "baseUrl": "/react-native-dam" }
+  }
+}
+```
+
+`baseUrl` es el nombre del repositorio en GitHub con `/` delante. Así:
+
+* Los `<script>`/`<link>` del HTML apuntan a
+  `/react-native-dam/_expo/static/js/web/...` en vez de `/_expo/...`.
+* Los enlaces y la navegación de Expo Router trabajan bajo esa subcarpeta.
+
+Si cambias el nombre del repositorio hay que actualizar `baseUrl` (si no, el
+sitio sale en blanco por assets 404). Si el repo se llama
+`usuario.github.io` o usas un dominio propio, `baseUrl` debe ser `""` (vacío).
+
+Aplicado en este paso: añadido `experiments.baseUrl: "/react-native-dam"` en
+`app.json` (el repositorio remoto es `github.com/JborregoVedruna/react-native-dam`).
+
+**Comprobación:** tras `npm run build:web`, `dist/index.html` referencia
+`/react-native-dam/_expo/static/js/web/...` y las rutas generadas siguen siendo
+las 7 de siempre.
+
+### Paso 8.2 — Activar GitHub Pages con origen «GitHub Actions»
+
+En el repositorio de GitHub (hay que tener permisos de administración):
+
+1. **Settings → Pages**.
+2. En *Build and deployment → Source*, elige **GitHub Actions** (no
+   *Deploy from a branch*).
+3. No hace falta crear la rama `gh-pages` ni tokens: el workflow usa el
+   `GITHUB_TOKEN` del propio repositorio con los permisos que se declaran en el
+   YAML (`pages: write`, `id-token: write`).
+4. En organizaciones puede ser necesario permitir GitHub Pages/Actions en la
+   política de la organización (Settings → Actions → General → Workflow
+   permissions).
+
+Si se deja *Deploy from a branch*, el job `deploy` falla con
+**`Get Pages site failed`** porque el sitio no está configurado para ser
+desplegado por Actions.
+
+Este ajuste vive en la configuración del repositorio de GitHub, no en el
+código, así que no genera cambios en el proyecto.
+
+**Comprobación:** Settings → Pages muestra «GitHub Pages is currently being
+built and deployed using a workflow» (o el enlace al workflow) en lugar de la
+opción de rama.
+
+### Paso 8.3 — La pipeline de despliegue (GitHub Actions)
+
+En `.github/workflows/deploy-pages.yml` se define un workflow que:
+
+* Se dispara en cada **push a `master`** y también a mano
+  (`workflow_dispatch`).
+* Declara permisos: `contents: read`, `pages: write` e `id-token: write`, y
+  `concurrency: group: pages` para que no se solapen dos despliegues.
+* Tiene dos jobs:
+  * **`build`**: descarga el código (`actions/checkout`), configura **Node 22**
+    (`actions/setup-node` con caché de npm), instala con `npm ci` (por eso
+    `package-lock.json` debe estar subido), ejecuta `npm run build:web:pages`,
+    prepara Pages (`actions/configure-pages`) y sube `dist/` como artefacto
+    (`actions/upload-pages-artifact`, con `include-hidden-files: true` para que
+    viaje `.nojekyll`).
+  * **`deploy`**: depende de `build`, publica el artefacto con
+    `actions/deploy-pages` en el entorno `github-pages` y expone su URL.
+
+El script `scripts/adaptar-pages.js` (llamado por `npm run build:web:pages`)
+adapta la salida de Expo a lo que necesita Pages:
+
+| Adaptación | Por qué |
+| :--- | :--- |
+| Crea `dist/.nojekyll` | Sin él, Jekyll ignora `_expo/` y el sitio sale en blanco. |
+| Copia `+not-found.html` a `404.html` | Pages sirve esa página en cualquier ruta inexistente. |
+| Duplica `contador.html` → `contador/index.html` (y las demás rutas) | Pages sirve `/contador` desde `contador/index.html` (URL bonita). |
+| Duplica `[id].html` → `contadorglobal/1/index.html` y `/2/index.html` | Son las dos rutas dinámicas que enlaza el menú de la app. |
+
+```bash
+npm run build:web:pages   # expo export --platform web && node scripts/adaptar-pages.js
+```
+
+Aplicado en este paso: creados `.github/workflows/deploy-pages.yml`,
+`scripts/adaptar-pages.js` y el script `build:web:pages` en `package.json`.
+
+**Comprobación:** en local, `npm run build:web:pages` termina con la lista de
+copias y crea `dist/.nojekyll`, `dist/404.html` y las carpetas por ruta. En
+GitHub, hacer push a `master` (o *Run workflow*) lanza la pipeline; el job
+`deploy` muestra la URL `https://jborregovedruna.github.io/react-native-dam/`.
+
+### Paso 8.4 — Comprobar el resultado y fallos típicos
+
+1. Haz push a `master` (el workflow solo escucha `master`; las ramas `tema-*`
+   no lanzan el despliegue).
+2. En GitHub, pestaña **Actions → Deploy a GitHub Pages**: se ven los jobs
+   `build` y `deploy` en verde.
+3. La URL final aparece en el job `deploy` y en **Settings → Pages**:
+   `https://jborregovedruna.github.io/react-native-dam/`.
+4. Ábrela y prueba `/contador`, `/contadorcustom`, `/rickymorty`,
+   `/contadorglobal/1`, `/contadorglobal/2` y una ruta inventada (muestra la
+   página 404).
+
+**Fallos típicos:**
+
+| Síntoma | Causa probable | Solución |
+| :--- | :--- | :--- |
+| Página en blanco con errores 404 en `_expo/static/...` | `experiments.baseUrl` no coincide con el nombre del repo. | Ajusta `baseUrl` en `app.json` (`/react-native-dam`) y vuelve a desplegar. |
+| Página en blanco con 404 en `_expo/...` pero el HTML carga | Falta `dist/.nojekyll` o el artefacto no lo incluye. | Revisa `scripts/adaptar-pages.js` y `include-hidden-files: true` en el workflow. |
+| El job `deploy` falla con `Get Pages site failed` | Pages no está configurado con origen **GitHub Actions**. | Settings → Pages → Source: GitHub Actions (paso 8.2). |
+| El workflow no aparece en Actions | El YAML no está en `master` o tiene un error de sintaxis. | Fusiona `tema-8` en `master` y revisa la pestaña Actions. |
+| Falla el job `build` en `npm ci` | `package-lock.json` desincronizado o sin subir. | Ejecuta `npm install` en local, commitea el lock y vuelve a hacer push. |
+| Las rutas bonitas (`/contador`) dan 404 | No se ejecutó `build:web:pages` (se usó `build:web`). | Usa el script `build:web:pages` en el workflow. |
+| `/contadorglobal/7` (id distinto de 1 o 2) muestra 404 | Pages es estático y el script solo genera los ids 1 y 2. | En esta demo usa las rutas enlazadas; en una app real con ids arbitrarios haría falta una función/redirección o SPA fallback. |
+
+Aplicado en este paso: no hay cambios de código; quedan documentados la
+comprobación y los fallos típicos.
+
+**Comprobación:** el workflow en `master` termina en verde y la web publicada
+en `https://jborregovedruna.github.io/react-native-dam/` muestra la pantalla de
+inicio con sus estilos.
 
 <!-- siguiente-paso -->
