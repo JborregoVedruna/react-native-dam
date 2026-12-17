@@ -240,4 +240,47 @@ En el móvil Android:
 **Comprobación:** `adb devices` lista el móvil como `device` cuando está
 conectado con depuración USB activada.
 
+### Paso 7.3 — Configurar `app.json` y generar las carpetas nativas
+
+Antes de compilar hay que revisar `app.json`:
+
+| Campo | En este proyecto | Para qué |
+| :--- | :--- | :--- |
+| `expo.name` / `expo.slug` | `react-native-dam` | Nombre visible y nombre corto del proyecto. |
+| `expo.version` | `1.0.0` | Versión visible de la app. |
+| `expo.icon` / `android.adaptiveIcon` | `./assets/icon.png` y sus capas | Icono de la app (y del icono adaptativo de Android). |
+| `expo.scheme` | `reactnativedam` | Esquema de enlaces profundos (`reactnativedam://…`). |
+| **`android.package`** | `com.jborregovedruna.reactnativedam` | **Identificador único** de la app en Android (y de la tienda). |
+| `android.versionCode` | `1` | Número de versión interno para Google Play. |
+| **`ios.bundleIdentifier`** | `com.jborregovedruna.reactnativedam` | Identificador único en iOS. |
+| `expo.plugins` | `expo-router`, `expo-status-bar` | Autolinking y configuración nativa de los módulos. |
+
+El `package` debe ser único (formato `com.empresa.nombre`, sin mayúsculas ni
+guiones) y no se puede cambiar sin desinstalar antes la app del móvil.
+
+**Generar el proyecto nativo (Continuous Native Generation):**
+
+```bash
+npx expo prebuild --platform android   # o: npm run prebuild:android
+```
+
+`prebuild` crea la carpeta `android/` con un proyecto Android real de Gradle
+generado a partir de `app.json` y `package.json` (no es código fuente que se
+mantenga a mano). Por eso:
+
+* `android/` y `ios/` están ya en `.gitignore`: se regeneran cuando haga falta.
+* Si cambias `app.json` o añades un módulo nativo, se regeneran con
+  `npx expo prebuild --platform android --clean`.
+* `npx expo run:android` también ejecuta `prebuild` automáticamente si
+  `android/` no existe.
+
+Aplicado en este paso: `app.json` añade `android.package`,
+`android.versionCode` e `ios.bundleIdentifier`; `package.json` añade el script
+`prebuild:android`. No se ha ejecutado `prebuild` en el repositorio (la carpeta
+`android/` es generada y está ignorada).
+
+**Comprobación:** `npx expo config --type public` muestra el `package`,
+`bundleIdentifier` y la versión; tras `npm run prebuild:android` aparece
+`android/` y `git status` sigue limpio.
+
 <!-- siguiente-paso -->
