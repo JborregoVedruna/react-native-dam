@@ -170,8 +170,39 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-4` | Persistencia local | pendiente |
 | `tema-5` | TanStack Query | pendiente |
 | `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
-| `tema-7` | Compilar el APK | pendiente |
+| `tema-7` | Compilar el APK | ✅ en la rama `tema-7` |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 7: Compilar la app y obtener el APK (build local)
+
+### Paso 7.1 — Por qué compilar: Expo Go no es tu app final
+
+Hasta ahora la app se ha probado dentro de **Expo Go**: una app genérica de
+Expo, descargada de la tienda, que lleva un conjunto fijo de módulos nativos y
+ejecuta el JavaScript del proyecto al escanear un QR. Es cómoda para
+desarrollar con Fast Refresh, pero:
+
+* Tiene **su propio icono y nombre**, no los de esta app.
+* No genera un **instalador propio**: quien reciba la app tendría que instalar
+  Expo Go y escanear un QR con el ordenador encendido.
+* Solo incluye los módulos nativos preinstalados en Expo Go; si añades una
+  librería nativa que no esté (o cambias su configuración), hay que compilar.
+
+Para tener **tu propia app** (icono, nombre, identificador y todos los módulos
+que uses) hay que compilar un binario:
+
+| Plataforma | Qué se obtiene | Requisitos |
+| :--- | :--- | :--- |
+| Android | Un archivo **`.apk`** instalable directamente (o `.aab` para Google Play) | Windows, macOS o Linux con Android Studio/SDK y JDK |
+| iOS | Un `.ipa` (solo con Mac + Xcode; para el móvil, TestFlight o App Store) | Mac con Xcode (o EAS en la nube) |
+
+En este tema se compila en local un **APK para Android** que se copia al móvil
+e instala sin pasar por Google Play ni necesitar cuenta de desarrollador.
+
+**Comprobación:** en el móvil, la app instalada aparece en el cajón de
+aplicaciones con el icono y nombre propios y se abre sin Expo Go ni ordenador.
 
 <!-- siguiente-paso -->
