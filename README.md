@@ -282,4 +282,35 @@ copias y crea `dist/.nojekyll`, `dist/404.html` y las carpetas por ruta. En
 GitHub, hacer push a `master` (o *Run workflow*) lanza la pipeline; el job
 `deploy` muestra la URL `https://jborregovedruna.github.io/react-native-dam/`.
 
+### Paso 8.4 — Comprobar el resultado y fallos típicos
+
+1. Haz push a `master` (el workflow solo escucha `master`; las ramas `tema-*`
+   no lanzan el despliegue).
+2. En GitHub, pestaña **Actions → Deploy a GitHub Pages**: se ven los jobs
+   `build` y `deploy` en verde.
+3. La URL final aparece en el job `deploy` y en **Settings → Pages**:
+   `https://jborregovedruna.github.io/react-native-dam/`.
+4. Ábrela y prueba `/contador`, `/contadorcustom`, `/rickymorty`,
+   `/contadorglobal/1`, `/contadorglobal/2` y una ruta inventada (muestra la
+   página 404).
+
+**Fallos típicos:**
+
+| Síntoma | Causa probable | Solución |
+| :--- | :--- | :--- |
+| Página en blanco con errores 404 en `_expo/static/...` | `experiments.baseUrl` no coincide con el nombre del repo. | Ajusta `baseUrl` en `app.json` (`/react-native-dam`) y vuelve a desplegar. |
+| Página en blanco con 404 en `_expo/...` pero el HTML carga | Falta `dist/.nojekyll` o el artefacto no lo incluye. | Revisa `scripts/adaptar-pages.js` y `include-hidden-files: true` en el workflow. |
+| El job `deploy` falla con `Get Pages site failed` | Pages no está configurado con origen **GitHub Actions**. | Settings → Pages → Source: GitHub Actions (paso 8.2). |
+| El workflow no aparece en Actions | El YAML no está en `master` o tiene un error de sintaxis. | Fusiona `tema-8` en `master` y revisa la pestaña Actions. |
+| Falla el job `build` en `npm ci` | `package-lock.json` desincronizado o sin subir. | Ejecuta `npm install` en local, commitea el lock y vuelve a hacer push. |
+| Las rutas bonitas (`/contador`) dan 404 | No se ejecutó `build:web:pages` (se usó `build:web`). | Usa el script `build:web:pages` en el workflow. |
+| `/contadorglobal/7` (id distinto de 1 o 2) muestra 404 | Pages es estático y el script solo genera los ids 1 y 2. | En esta demo usa las rutas enlazadas; en una app real con ids arbitrarios haría falta una función/redirección o SPA fallback. |
+
+Aplicado en este paso: no hay cambios de código; quedan documentados la
+comprobación y los fallos típicos.
+
+**Comprobación:** el workflow en `master` termina en verde y la web publicada
+en `https://jborregovedruna.github.io/react-native-dam/` muestra la pantalla de
+inicio con sus estilos.
+
 <!-- siguiente-paso -->
