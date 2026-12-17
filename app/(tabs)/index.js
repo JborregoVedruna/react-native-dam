@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import { Link, router } from 'expo-router';
 import MainLayout from '../../src/layouts/MainLayout';
+import DemoFlexbox from '../../src/components/DemoFlexbox';
 import { colores } from '../../src/theme/colores';
 
 /**
@@ -141,6 +142,9 @@ export default function Home() {
       <Text style={styles.saludo}>
         {nombre.trim() ? `Hola, ${nombre.trim()} 👋` : 'Escribe tu nombre para saludarte'}
       </Text>
+
+      {/* Demo de Flexbox y espaciados (Tema 3) */}
+      <DemoFlexbox />
     </View>
   );
 
