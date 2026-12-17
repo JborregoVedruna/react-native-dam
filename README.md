@@ -168,10 +168,68 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-2` | Componentes nativos | pendiente |
 | `tema-3` | Estilos y Flexbox | pendiente |
 | `tema-4` | Persistencia local | pendiente |
-| `tema-5` | TanStack Query | pendiente |
+| `tema-5` | TanStack Query | ✅ en la rama `tema-5` |
 | `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 5: TanStack Query (React Query)
+
+### Paso 5.1 — El problema de pedir datos a mano
+
+Antes de instalar nada conviene ver qué se hace hoy en
+`src/components/RickYMortyList.js` (en `master`), donde la petición a la API se
+gestiona con `useEffect` + `useState`:
+
+```js
+const [items, setItems] = useState([]);
+const [page, setPage] = useState(1);
+const [cargando, setCargando] = useState(true);
+const [error, setError] = useState(null);
+
+useEffect(() => {
+  let cancelado = false;
+  async function cargar() {
+    try {
+      setCargando(true);
+      setError(null);
+      const respuesta = await fetch(urlPagina(page));
+      if (!respuesta.ok) throw new Error(`La API respondió con ${respuesta.status}`);
+      const json = await respuesta.json();
+      if (!cancelado) setItems(json.results ?? []);
+    } catch (fallo) {
+      if (!cancelado) { setItems([]); setError(fallo.message); }
+    } finally {
+      if (!cancelado) setCargando(false);
+    }
+  }
+  cargar();
+  return () => { cancelado = true; };
+}, [page]);
+```
+
+Este enfoque funciona, pero obliga a gestionar a mano:
+
+* **Tres estados** por cada petición (`data`, `cargando`, `error`) y sus
+  combinaciones.
+* **Condiciones de carrera** si se cambia de página rápido (la petición vieja
+  puede llegar después que la nueva; por eso la bandera `cancelado`).
+* **Caché**: al ir a otra pantalla y volver se pierde todo y se vuelve a pedir.
+* **Reintentos** y **refresco** al volver a la pantalla: hay que programarlos.
+* **Peticiones duplicadas** si dos componentes piden lo mismo a la vez.
+
+TanStack Query (React Query) resuelve ese trabajo con una caché compartida
+por `queryKey`, reintentos automáticos y estados listos para pintar. No
+sustituye a React: sigue siendo un hook, pero se encarga del **estado de
+servidor**.
+
+En este paso no se toca código: el `useEffect` de `RickYMortyList` es el punto
+de partida que se sustituirá en los pasos 5.2 y 5.3.
+
+**Comprobación:** abre `/rickymorty`, cambia de página y observa que sin caché
+cada vuelta a la pantalla empieza con el indicador de carga.
 
 <!-- siguiente-paso -->
