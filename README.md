@@ -338,4 +338,54 @@ el uso fuera del Provider) y `ContadorGlobal` ya no importa `useContext` ni
 **Comprobación:** cambiar el valor en `/contadorglobal/1` y navegar a
 `/contadorglobal/2` sigue mostrando el mismo número; `npm run build:web` pasa.
 
+### Paso 4.5 — Patrón: leer al montar y guardar al cambiar
+
+El patrón para persistir estado global es siempre el mismo:
+
+1. **Al montar**, un `useEffect` lee la clave con
+   `AsyncStorage.getItem` (con `Promise.all` si son varias) y, si hay valor,
+   lo carga en el estado. Una bandera `cargado`/`cargando` evita guardar el
+   valor inicial por error y evita parpadeos en la interfaz.
+2. **Al cambiar**, primero se actualiza el estado de React (la UI responde al
+   instante) y después se escribe en disco con `setItem`.
+3. **Al reiniciar**, se pone el estado a su valor inicial y se borra la clave
+   con `removeItem`.
+
+Aplicado en este paso:
+
+* `src/context/CountContext/CountProvider.js`: lee el contador al montar,
+  guarda cada cambio en AsyncStorage (solo cuando `cargado` es `true`),
+  expone `reiniciar` (estado a 0 + `borrarContador()`) y `cargando`, y
+  memoiza el `value` con `useMemo`.
+* `src/components/ContadorGlobal.js`: mientras `cargando` es `true` muestra
+  «Cargando contador guardado…»; añade el botón **«Reiniciar y borrar
+  guardado»**.
+
+```js
+// Resumen del Provider
+useEffect(() => {                     // 1) leer al montar
+  leerContador().then((guardado) => {
+    if (guardado !== null) setCountState(guardado);
+    setCargado(true);
+  });
+}, []);
+
+useEffect(() => {                     // 2) guardar al cambiar
+  if (!cargado) return;
+  guardarContador(count);
+}, [count, cargado]);
+
+const reiniciar = useCallback(() => { // 3) reiniciar
+  setCountState(0);
+  borrarContador();
+}, []);
+```
+
+El mismo patrón se aplica a una sesión cambiando `AsyncStorage` por
+`SecureStore.getItemAsync` / `setItemAsync` (paso 4.2).
+
+**Comprobación:** en `/contadorglobal/1` pulsa `+` varias veces, recarga la
+página o cierra y reabre la app: el valor se conserva. Pulsa «Reiniciar y
+borrar guardado» y recarga: vuelve a 0.
+
 <!-- siguiente-paso -->
