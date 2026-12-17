@@ -163,9 +163,9 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 
 | Rama | Tema | Puntos |
 | :--- | :--- | :--- |
-| `tema-0` | Crear el proyecto e instalar dependencias | pendiente |
-| `tema-1` | Navegación con Expo Router | pendiente |
-| `tema-2` | Componentes nativos | pendiente |
+| `tema-0` | Crear el proyecto e instalar dependencias | ✅ en la rama `tema-0` |
+| `tema-1` | Navegación con Expo Router | ✅ en la rama `tema-1` |
+| `tema-2` | Componentes nativos | ✅ en la rama `tema-2` |
 | `tema-3` | Estilos y Flexbox | ✅ en la rama `tema-3` |
 | `tema-4` | Persistencia local | pendiente |
 | `tema-5` | TanStack Query | pendiente |
@@ -173,6 +173,569 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 0: Crear el proyecto e instalar dependencias
+
+### Paso 0.1 — Requisitos previos
+
+Antes de escribir código hay que preparar el entorno:
+
+* **Node.js LTS** (22 o superior: es lo que exige Expo SDK 58). Incluye `npm` y `npx`.
+* **Git** para clonar el repositorio.
+* **Un editor**: VS Code con las extensiones *Expo Tools* y *React Native Tools*.
+* **Expo Go** en el móvil (App Store o Google Play) para probar la app escaneando un QR. No es una extensión del editor: es la app del teléfono.
+* **Emuladores**: solo si quieres probar sin teléfono físico (se explica en el paso OPTIONAL final del tema).
+
+```bash
+node -v        # debe ser v22 o superior
+npm -v
+git --version
+```
+
+Aplicado en este proyecto:
+
+* `.nvmrc` fija la versión de Node (`22`) para quien use `nvm`.
+* `package.json` añade `"engines": { "node": ">=22" }`.
+
+**Comprobación:** `node -v` muestra una versión 22 o superior.
+
+### Paso 0.2 — Crear el proyecto con `create-expo-app` y elegir plantilla
+
+`npx` descarga y ejecuta la herramienta oficial sin instalarla de forma global:
+
+```bash
+npx create-expo-app@latest react-native-dam --template blank
+```
+
+Plantillas disponibles:
+
+| Plantilla | Qué crea |
+| :--- | :--- |
+| `default` | Expo Router, TypeScript y una pantalla de ejemplo. |
+| `blank` | Proyecto mínimo en JavaScript con `App.js` y sin navegación. **La usada aquí.** |
+| `blank-typescript` | Igual que `blank` pero con TypeScript. |
+| `tabs` | Proyecto con pestañas ya configuradas con Expo Router. |
+| `bare-minimum` | Proyecto mínimo que además genera las carpetas nativas `android/` e `ios/`. |
+
+En este repositorio el comando ya se ejecutó en `master` (commit *«Initial
+commit»* de la plantilla, más el paso base 1 de la guía). En esta rama no se
+repite: se documenta para poder reconstruir el proyecto desde cero. Lo que sí
+se aplica en este repositorio son los pasos siguientes (dependencias, scripts y
+estructura).
+
+**Comprobación:** tras el comando aparecen `package.json`, `app.json`,
+`assets/`, `node_modules/` y `App.js`.
+
+### Paso 0.3 — Instalar librerías con `npx expo install`
+
+> ⚠️ **Regla de oro:** usa siempre `npx expo install <paquete>` en lugar de
+> `npm install <paquete>`. Expo consulta la versión del SDK (58) y elige la
+> versión compatible de cada librería; con `npm install` podrías romper la
+> compilación nativa.
+
+```bash
+npx expo install @react-native-async-storage/async-storage expo-secure-store \
+  @tanstack/react-query react-native-reanimated react-native-worklets \
+  react-native-gesture-handler
+```
+
+Se instalan las librerías que usan los temas 4, 5 y 9 del temario:
+
+| Paquete | Para qué | Tema |
+| :--- | :--- | :--- |
+| `@react-native-async-storage/async-storage` | Persistir el contador global en el dispositivo. | 4 |
+| `expo-secure-store` | Guardar secretos cifrados (en este clon no se usa: ver Tema 4). | 4 |
+| `@tanstack/react-query` | Caché y estados de peticiones a la API. | 5 |
+| `react-native-reanimated` | Animaciones en el hilo nativo. | 9 |
+| `react-native-worklets` | Requisito de Reanimated 4. | 9 |
+| `react-native-gesture-handler` | Gestos nativos (arrastrar, pulsar…). | 9 |
+
+`expo install` añade además el plugin `expo-secure-store` a `app.json`.
+
+**Comprobación:** `npx expo-doctor` no marca dependencias incompatibles.
+
+### Paso 0.4 — Arrancar el servidor: `npx expo start` y Expo Go
+
+```bash
+npx expo start        # o: npm start
+```
+
+* Aparece un **código QR**. En Android se escanea desde la app **Expo Go**; en
+  iPhone, con la cámara del sistema.
+* El móvil descarga el bundle por la red local y se activa **Fast Refresh**:
+  cada cambio en el código se ve al instante en el teléfono.
+* Teclas de la terminal: `a` abre Android, `i` abre iOS (solo macOS), `w` abre
+  la versión web en el navegador y `r` recarga la app.
+
+Aplicado en `package.json`: dos scripts extra que envuelven opciones útiles.
+
+```json
+"start:clear": "expo start --clear",
+"start:tunnel": "expo start --tunnel"
+```
+
+* `npm run start:clear` limpia la caché de Metro (útil cuando un cambio no se
+  refleja).
+* `npm run start:tunnel` publica el servidor por un túnel, para cuando el móvil
+  y el ordenador no están en la misma red.
+
+**Comprobación:** el QR aparece y al abrirlo en Expo Go se ve la pantalla
+«BIENVENIDOS A MI PAGINA DE APUNTES».
+
+### Paso 0.5 — Estructura del proyecto: `app/` y `src/`
+
+```text
+react-native-dam/
+├── app/                        # Solo pantallas: cada archivo es una ruta
+│   ├── _layout.js              # Stack + proveedores globales
+│   ├── index.js                # Ruta "/"
+│   ├── contador.js             # Ruta "/contador"
+│   ├── contadorcustom.js       # Ruta "/contadorcustom"
+│   ├── contadorglobal/[id].js  # Ruta "/contadorglobal/:id"
+│   ├── rickymorty.js           # Ruta "/rickymorty"
+│   └── +not-found.js           # Ruta 404
+├── src/                        # Código que NO es una ruta
+│   ├── components/             # Boton, Contador, ContadorCustom, ContadorGlobal, RickYMortyList
+│   ├── context/                # CountContext y CountProvider
+│   ├── customhooks/            # useCounter
+│   ├── data/                   # Datos estáticos (navegacion.js)
+│   ├── layouts/                # MainLayout
+│   └── theme/                  # colores.js
+├── assets/                     # Icono, splash e imágenes
+├── app.json                    # Configuración de la app
+└── package.json                # Scripts y dependencias
+```
+
+Regla: **`app/` solo contiene pantallas**; todo lo demás va en `src/` para que
+Expo Router no lo convierta en una URL. Crear un archivo puntual es crear una
+ruta.
+
+Aplicado en este paso: los enlaces del menú que estaban dentro de
+`MainLayout.js` se han movido a `src/data/navegacion.js`
+(`ENLACES_NAVEGACION`), un ejemplo de dato que no es pantalla y debe vivir en
+`src/`.
+
+**Comprobación:** `npm run build:web` sigue generando las mismas rutas.
+
+### Paso 0.6 — Dependencias clave del temario
+
+Resumen de las librerías del curso y dónde se usan en este clon:
+
+| Grupo | Paquetes | En este proyecto | Tema |
+| :--- | :--- | :--- | :--- |
+| Navegación y área segura | `expo-router`, `react-native-screens`, `react-native-safe-area-context`, `expo-linking`, `expo-constants`, `expo-status-bar` | `app/_layout.js`, `app/` y `MainLayout` | 1 |
+| Almacenamiento local | `@react-native-async-storage/async-storage` | Se usa en la rama `tema-4` | 4 |
+| Almacenamiento seguro | `expo-secure-store` | Instalado pero no usado (ver rama `tema-4`) | 4 |
+| Datos de API | `@tanstack/react-query` | Se usa en la rama `tema-5` | 5 |
+| Animaciones y gestos | `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler` | Se usan en la rama `tema-9` | 9 |
+| Estilos con Tailwind (opcional) | `nativewind`, `tailwindcss` | No se instalan: el clon usa `StyleSheet` (ver rama `tema-3`) | 3 |
+| Web | `react-dom`, `react-native-web`, `@expo/metro-runtime` | Necesarios para `npm run web` y `npm run build:web` | 8 |
+
+`expo-router`, `react-native-safe-area-context`, `react-native-screens`,
+`expo-linking`, `expo-constants` y `expo-status-bar` ya venían instalados en
+`master` (paso base 2); el resto se instaló en el paso 0.3.
+
+**Comprobación:** `npm ls --depth=0` lista todos los paquetes sin errores.
+
+### Paso 0.7 (OPTIONAL) — Emulador de Android con Android Studio (AVD)
+
+Solo hace falta si no tienes un teléfono Android a mano:
+
+1. Instala **Android Studio** desde <https://developer.android.com/studio> y, en
+   su asistente, deja marcados **Android SDK**, **Android Emulator** y
+   **Android SDK Command-line Tools**.
+2. Comprueba que la virtualización está activada en la BIOS/UEFI (WHPX en
+   Windows, Hypervisor.framework en macOS, KVM en Linux).
+3. Abre **More Actions → Virtual Device Manager → Create device**, elige un
+   perfil de teléfono (por ejemplo Pixel) y una imagen del sistema Android
+   (API reciente), termina el asistente y arranca el emulador con *play*.
+4. Con el emulador encendido, ejecuta `npx expo start` y pulsa `a` (o
+   `npm run android`). Expo instala Expo Go automáticamente en el emulador y
+   abre la app.
+
+**Comprobación:** `adb devices` lista el emulador (`emulator-5554 device`) y la
+app se abre en él.
+
+---
+
+## Tema 1: Navegación con Expo Router
+
+### Paso 1.1 — Enrutamiento basado en archivos (`app/`)
+
+En Expo Router no hay una tabla de rutas: **cada archivo dentro de `app/` es
+una URL**.
+
+| Archivo | URL |
+| :--- | :--- |
+| `app/index.js` | `/` |
+| `app/contador/index.js` | `/contador` |
+| `app/contadorcustom.js` | `/contadorcustom` |
+| `app/contadorglobal/[id].js` | `/contadorglobal/1`, `/contadorglobal/2`… |
+| `app/rickymorty.js` | `/rickymorty` |
+| `app/+not-found.js` | cualquier URL desconocida (404) |
+
+* Un archivo `index.js` dentro de una carpeta responde a la URL de la carpeta:
+  `app/contador/index.js` → `/contador`.
+* Los segmentos dinámicos van entre corchetes: `app/contadorglobal/[id].js`
+  responde a `/contadorglobal/:id` y el valor se lee con `useLocalSearchParams()`.
+* `+not-found.js` es el comodín: equivale al `path: '*'` de react-dam.
+* Los archivos fuera de `app/` (todo `src/`) no crean rutas.
+
+Aplicado en este paso: `app/contador.js` se ha movido con `git mv` a
+`app/contador/index.js` (la URL `/contador` no cambia). Así la carpeta
+`contador/` queda preparada para colgarle subrutas, por ejemplo
+`app/contador/detalle.js` → `/contador/detalle`.
+
+**Comprobación:** `npm run build:web` muestra la ruta `/contador` igual que
+antes y `/contador` sigue cargando la pantalla del contador.
+
+### Paso 1.2 — Configuración global en `_layout.js`
+
+`app/_layout.js` **no es una pantalla ni tiene URL propia**: es el envoltorio
+que se renderiza alrededor de todas las rutas. Aquí se declara el `<Stack>` que
+apila las pantallas (con su animación de entrada/salida y su botón «Atrás») y
+se montan los proveedores globales:
+
+* `SafeAreaProvider` (márgenes seguros del dispositivo).
+* `CountProvider` (contexto del contador global).
+* `<StatusBar />` de `expo-status-bar`.
+
+```jsx
+<Stack
+  screenOptions={{
+    headerShown: false,                         // cada pantalla pinta su MainLayout
+    contentStyle: { backgroundColor: colores.fondo },
+  }}
+>
+  <Stack.Screen name="index" options={{ title: 'Inicio' }} />
+  <Stack.Screen name="contador/index" options={{ title: 'Contador' }} />
+  <Stack.Screen name="contadorcustom" options={{ title: 'Contador custom' }} />
+  <Stack.Screen name="contadorglobal/[id]" options={{ title: 'Contador global' }} />
+  <Stack.Screen name="rickymorty" options={{ title: 'Rick y Morty' }} />
+  <Stack.Screen name="+not-found" options={{ title: 'Página no encontrada' }} />
+</Stack>
+```
+
+`name` es el nombre del archivo dentro de `app/` sin la extensión (y las
+subcarpetas con `/`). `options.title` se usa en la cabecera nativa y en el
+título de la página web; aquí la cabecera nativa está oculta (`headerShown:
+false`) porque `MainLayout` dibuja la suya propia, pero los títulos quedan
+registrados.
+
+> ⚠️ Cuando la documentación habla de un *navigator* («navegador»), **no se
+> refiere al navegador web** sino al componente que gestiona la navegación: el
+> `Stack`, las `Tabs` o el `Drawer`.
+
+**Comprobación:** `npm run build:web` sigue sacando las 7 rutas y el HTML de
+`/` mantiene el título de la pestaña.
+
+### Paso 1.3 — Stack, Tabs y Drawer: tres formas de navegar
+
+Expo Router no tiene una única forma de navegar: se monta un **layout** (un
+*navigator*) y ese layout decide cómo se presentan las pantallas.
+
+| Layout | Aspecto en pantalla | Cuándo usarlo |
+| :--- | :--- | :--- |
+| **Stack** | Pila: una pantalla encima de otra, con cabecera, botón «Atrás» y animación al entrar y salir. | Flujo lista → detalle y pantallas que se abren sobre la anterior. Es el de `app/_layout.js`. |
+| **Tabs** | Barra fija (normalmente abajo) con secciones hermanas; cada pestaña mantiene su historial. | Secciones de primer nivel que se cambian todo el rato: Inicio, Contador, Custom, Rick y Morty. |
+| **Drawer** | Panel lateral deslizante que se abre con un gesto o con el botón de la cabecera. | Muchas secciones o menú de hamburguesa. |
+
+Lo habitual es **combinarlos**: el `Stack` raíz contiene una pantalla `(tabs)` y
+dentro de la carpeta `(tabs)` va otro `_layout.js` con las pestañas. Es lo que
+se ha aplicado en este paso:
+
+```text
+app/
+├── _layout.js                 # Stack raíz + proveedores
+├── (tabs)/                    # Grupo: los paréntesis NO añaden nada a la URL
+│   ├── _layout.js             # <Tabs> con las 4 pestañas
+│   ├── index.js               # "/"            (pestaña Inicio)
+│   ├── contador/index.js      # "/contador"    (pestaña Contador)
+│   ├── contadorcustom.js      # "/contadorcustom"
+│   └── rickymorty.js          # "/rickymorty"
+├── contadorglobal/[id].js     # "/contadorglobal/1" (se apila sobre las pestañas)
+└── +not-found.js              # 404
+```
+
+```jsx
+// app/(tabs)/_layout.js
+import { Tabs } from 'expo-router';
+
+export default function TabsLayout() {
+  return (
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colores.acentoFuerte }}>
+      <Tabs.Screen name="index" options={{ title: 'Inicio' }} />
+      <Tabs.Screen name="contador/index" options={{ title: 'Contador' }} />
+      <Tabs.Screen name="contadorcustom" options={{ title: 'Custom' }} />
+      <Tabs.Screen name="rickymorty" options={{ title: 'Rick y Morty' }} />
+    </Tabs>
+  );
+}
+```
+
+Se movieron las cuatro pantallas con `git mv` (la URL no cambia) y en
+`app/_layout.js` el `Stack` ahora solo declara `(tabs)`, `contadorglobal/[id]` y
+`+not-found`.
+
+**Drawer (no implementado).** Se importa de `expo-router/drawer` y sustituiría
+al `Stack` raíz:
+
+```jsx
+import { Drawer } from 'expo-router/drawer';
+
+<Drawer>
+  <Drawer.Screen name="(tabs)" options={{ title: 'Inicio' }} />
+  <Drawer.Screen name="contadorglobal/[id]" options={{ title: 'Contador global' }} />
+</Drawer>
+```
+
+No se ha aplicado porque añade complejidad sin aportar nada a este clon, y la
+app ya tiene su menú en `MainLayout`; además el Drawer necesita
+`react-native-reanimated`, `react-native-worklets` y `react-native-gesture-handler`
+(se usan en la rama `tema-9`).
+
+**Comprobación:** `npm run build:web` termina sin errores y las URLs `/`,
+`/contador`, `/contadorcustom` y `/rickymorty` siguen siendo las mismas.
+
+### Paso 1.4 — Navegación imperativa y declarativa
+
+Hay dos formas de moverse entre pantallas:
+
+* **Imperativa (desde código):** `router.push('/ruta')` navega a una ruta,
+  `router.back()` vuelve a la anterior, `router.replace('/ruta')` sustituye la
+  actual y `router.push({ pathname, params })` envía parámetros.
+* **Declarativa (con componentes):** `<Link href="/ruta">` es un enlace; con
+  `asChild` aplica su comportamiento al hijo (`<Pressable>`, `<Text>`…).
+
+```jsx
+import { router, Link } from 'expo-router';
+
+// Imperativa: dentro de un onPress
+<Pressable onPress={() => router.push('/contador')}>
+  <Text>Ir al contador</Text>
+</Pressable>
+<Pressable onPress={() => router.back()}>
+  <Text>Volver</Text>
+</Pressable>
+
+// Declarativa
+<Link href="/rickymorty" asChild>
+  <Pressable><Text>Ir a Rick y Morty</Text></Pressable>
+</Link>
+```
+
+Aplicado en `app/(tabs)/index.js` (Home): se han añadido tres botones, dos que
+usan `router.push()` y `router.back()` y un tercero con `<Link asChild>`.
+El menú de `MainLayout` ya usaba `<Link>` para todas sus entradas.
+
+**Comprobación:** desde `/`, pulsar «Ir al contador» lleva a `/contador`;
+«Volver a la pantalla anterior» regresa a `/`; «Ir a Rick y Morty» abre
+`/rickymorty`.
+
+### Paso 1.5 — Parámetros de ruta (`useLocalSearchParams`)
+
+Para enviar datos a otra pantalla se pasan como parámetros de ruta y la
+pantalla de destino los lee con `useLocalSearchParams()` (siempre llegan como
+`string`, o array de `string` si el parámetro se repite):
+
+```jsx
+// Pantalla que navega: "/contadorglobal/2"
+router.push({ pathname: '/contadorglobal/[id]', params: { id: '2' } });
+// Equivale a: router.push('/contadorglobal/2')
+
+// Pantalla de destino: app/contadorglobal/[id].js
+import { useLocalSearchParams } from 'expo-router';
+const { id } = useLocalSearchParams();   // "2"
+```
+
+Aplicado en `app/(tabs)/index.js` (Home): se ha añadido un `TextInput` para
+escribir el id y un botón que ejecuta
+`router.push({ pathname: '/contadorglobal/[id]', params: { id } })`.
+La pantalla `app/contadorglobal/[id].js` ya leía el parámetro con
+`useLocalSearchParams()` (el equivalente a `useParams()` de react-dam) y lo
+muestra: «Este es el contador con id: …».
+
+**Comprobación:** en `/`, escribir `7` y pulsar «Ir a /contadorglobal/7»; se
+abre la pantalla del contador global con «id: 7». Al cambiar el id (1 → 2) el
+contador global conserva su valor porque el estado vive en el Provider.
+
+---
+
+## Tema 2: Componentes nativos
+
+### Paso 2.1 — Contenedor `<View>` en lugar de `<div>`
+
+En React Native **no existe HTML**: los componentes de `'react-native'` se
+compilan a vistas nativas reales (`UIView` en iOS, `android.view` en Android).
+El contenedor universal es `<View>`:
+
+* Ya trae `display: 'flex'`, pero en móvil la dirección por defecto es
+  **`flexDirection: 'column'`** (vertical), al revés que en la web (`row`).
+* No hace scroll si el contenido se desborda (para eso está `<ScrollView>`).
+* Como cualquier vista, admite `style` (objeto o array de objetos).
+
+| Web (react-dam) | React Native |
+| :--- | :--- |
+| `<div style={{border: 'solid 1px black'}}>` | `<View style={styles.tarjeta}>` |
+| `<main>`, `<header>`, `<footer>` | `<View>` / `<ScrollView>` con estilos |
+
+Aplicado en este paso: se ha creado `src/components/Tarjeta.js`, un `<View>` con
+borde redondeado, y los tres contadores (`Contador`, `ContadorCustom` y
+`ContadorGlobal`) lo usan en lugar de repetir los estilos de la caja.
+
+```jsx
+// src/components/Tarjeta.js
+export default function Tarjeta({ children, style }) {
+  return <View style={[styles.tarjeta, style]}>{children}</View>;
+}
+```
+
+**Comprobación:** las tres tarjetas de contador se ven igual que antes y el
+código de estilos de la caja solo existe una vez.
+
+### Paso 2.2 — La regla de oro del `<Text>`
+
+**Todo texto debe ir dentro de un `<Text>`.** En la web basta con escribir una
+cadena dentro de un `<div>`; en React Native una cadena suelta dentro de un
+`<View>` lanza un error en tiempo de ejecución («Text strings must be rendered
+within a Text component») y la app se cierra.
+
+* Equivalente a `<p>`, `<span>`, `<h1>`…: `<Text>`.
+* Los textos no heredan estilos del contenedor (ver Tema 3): cada `<Text>` lleva
+  sus propios `fontSize`, `color`, etc.
+* Los números y variables también van dentro de `<Text>`: `<Text>Valor: {count}</Text>`.
+
+No ha hecho falta corregir código: todas las pantallas y componentes del clon
+ya envuelven sus textos en `<Text>`. Sirva como ejemplo `app/contadorglobal/[id].js`:
+
+```jsx
+<Text style={styles.id}>Este es el contador con id: {id}</Text>
+```
+
+**Comprobación:** `npm run build:web` compila sin avisos de texto suelto y la
+app arranca sin errores en Expo Go.
+
+### Paso 2.3 — Entrada de texto con `<TextInput>`
+
+`<TextInput>` es el equivalente nativo a `<input>` (y `<textarea>`). Cambia la
+forma de leer lo que se escribe:
+
+| Web (`react-dam`) | React Native |
+| :--- | :--- |
+| `<input value={v} onChange={(e) => setV(e.target.value)} />` | `<TextInput value={v} onChangeText={setV} />` |
+| `<textarea>` | `<TextInput multiline numberOfLines={4} />` |
+| `type="password"` | `secureTextEntry` |
+| — | `keyboardType="numeric"` / `"email-address"` / `"phone-pad"` |
+| `placeholder` + CSS | `placeholder` + `placeholderTextColor` |
+
+```jsx
+const [nombre, setNombre] = useState('');
+
+<TextInput
+  value={nombre}
+  onChangeText={setNombre}
+  placeholder="Escribe tu nombre"
+  placeholderTextColor={colores.textoSecundario}
+  autoCapitalize="words"
+/>
+<Text>Hola, {nombre}</Text>
+```
+
+Aplicado en `app/index.js` (Home): se ha añadido un `<TextInput>` controlado
+para el nombre y un `<Text>` de saludo que se actualiza al escribir. El
+`accessibilityLabel` describe el campo a los lectores de pantalla.
+
+**Comprobación:** en `/`, escribir en el campo actualiza el saludo «Hola, … 👋»
+y, si se borra, vuelve el texto de ayuda.
+
+### Paso 2.4 — Interacción táctil con `<Pressable>`
+
+`<Pressable>` sustituye a `<button>` y a `onClick`. Todo lo táctil pasa por
+`onPress`, y para el feedback visual se le puede pasar una **función** al
+`style` que recibe `{ pressed }`:
+
+```jsx
+<Pressable
+  onPress={() => confirmar()}
+  style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+  android_ripple={{ color: 'rgba(124, 58, 237, 0.10)' }}
+  hitSlop={8}
+>
+  <Text style={styles.textoBoton}>Confirmar</Text>
+</Pressable>
+```
+
+| Prop | Para qué | Equivalente web |
+| :--- | :--- | :--- |
+| `onPress` | Acción al soltar tras pulsar. | `onClick` |
+| `style={({ pressed }) => [...]}` | Cambia el estilo mientras se mantiene pulsado. | `:active` (CSS) |
+| `android_ripple` | Onda de tinta Material en Android. | — |
+| `hitSlop` | Amplía la zona táctil sin agrandar el botón. | — |
+| `disabled` | Desactiva el botón (y bloquea `onPress`). | `disabled` |
+| `accessibilityRole="button"` | Anuncia el rol a los lectores de pantalla. | `role="button"` |
+
+Ojo: **`<Pressable>` no es un `<button>`**; no tiene texto propio, así que el
+texto va dentro de un `<Text>`. Otra diferencia: en móvil no existe `:hover`,
+por eso el estado pulsado se pinta con `pressed`.
+
+Aplicado en `src/components/Boton.js`, que usan todos los contadores y los
+botones de la app: se ha añadido `android_ripple`, `hitSlop={8}`,
+`accessibilityState={{ disabled }}`, `overflow: 'hidden'` (para que la onda
+respete las esquinas redondeadas) y altura mínima táctil de 44 px. El feedback
+con `pressed` ya lo tenía.
+
+**Comprobación:** al pulsar los botones `+`, `-` y `reset`, el botón cambia de
+color mientras se mantiene pulsado y en Android aparece la onda.
+
+### Paso 2.5 — Listas eficientes: `<ScrollView>`, `<FlatList>` y `<SectionList>`
+
+En la web las listas se hacían con `.map()` dentro de un `<div>`. En React
+Native hay tres componentes según el caso:
+
+| Componente | Cuándo usarlo | Cómo se usa |
+| :--- | :--- | :--- |
+| `<ScrollView>` | Contenido corto o poco dinámico (formularios, ajustes, detalle). | Monta **todos** los hijos a la vez. |
+| `<FlatList>` | Listas largas o dinámicas de elementos del mismo tipo (feed, mensajes, resultados). | **Virtualiza**: solo monta los elementos visibles. `data`, `keyExtractor`, `renderItem`. |
+| `<SectionList>` | Elementos agrupados por categorías (temario por temas, agenda por días, ajustes). | Un `FlatList` con cabeceras: `sections: [{ titulo, data }]`, `renderSectionHeader`. |
+
+Reglas prácticas:
+
+* **No anides** una `FlatList`/`SectionList` dentro de un `ScrollView` en la
+  misma dirección (rompe la virtualización y avisa). Por eso `MainLayout` tiene
+  la prop `scroll={false}` y deja que la lista ocupe el cuerpo.
+* El antiguo `ListView` está obsoleto: se sustituye por `FlatList` y
+  `SectionList`.
+* En `ScrollView` el estilo del contenido va en `contentContainerStyle` (no en
+  `style`, que solo afecta al marco visible).
+
+Aplicado en este paso: `app/index.js` (Home) usa `<SectionList>` agrupando las
+secciones de la app en **Contadores**, **Datos y API** y **Navegación**. El
+saludo y el `TextInput` del paso 2.3 pasan a `ListHeaderComponent`, las
+categorías son cabeceras de sección (`renderSectionHeader`) y cada fila se
+navega con `router.push(item.ruta)`. `MainLayout` recibe `scroll={false}`.
+
+```jsx
+<SectionList
+  sections={SECCIONES}
+  keyExtractor={(item) => item.id}
+  ListHeaderComponent={cabecera}
+  renderSectionHeader={({ section }) => <Text>{section.titulo}</Text>}
+  renderItem={({ item }) => (
+    <Pressable onPress={() => router.push(item.ruta)}>
+      <Text>{item.etiqueta}</Text>
+    </Pressable>
+  )}
+/>
+```
+
+`<FlatList>` ya se venía usando en `src/components/RickYMortyList.js` y
+`<ScrollView>` en `MainLayout` y en la barra de navegación.
+
+**Comprobación:** `npm run build:web` compila sin errores; en `/`, la lista
+muestra las tres cabeceras y al pulsar cada fila abre su pantalla (incluida la
+ruta 404). El saludo del `TextInput` sigue funcionando en la cabecera.
 
 ---
 
