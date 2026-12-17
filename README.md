@@ -205,4 +205,39 @@ e instala sin pasar por Google Play ni necesitar cuenta de desarrollador.
 **Comprobación:** en el móvil, la app instalada aparece en el cajón de
 aplicaciones con el icono y nombre propios y se abre sin Expo Go ni ordenador.
 
+### Paso 7.2 — Preparar el entorno local: Android Studio, SDK y JDK
+
+Para compilar Android en el ordenador:
+
+1. Instala **Android Studio** desde <https://developer.android.com/studio>. En
+   su asistente deja marcados **Android SDK**, **Android SDK Platform-Tools**
+   y **Android SDK Build-Tools** (el emulador solo si quieres probar sin
+   teléfono).
+2. Comprueba las variables de entorno:
+   * `ANDROID_HOME` apunta a la carpeta del SDK (por ejemplo
+     `%LOCALAPPDATA%\Android\Sdk` en Windows, `~/Library/Android/sdk` en macOS
+     o `~/Android/Sdk` en Linux).
+   * `JAVA_HOME` apunta al JDK que trae Android Studio (en Windows suele estar
+     en `C:\Program Files\Android\Android Studio\jbr`).
+   * Añade a `PATH` las carpetas `platform-tools` (contiene `adb`) y
+     `emulator`.
+3. Verifica:
+
+```bash
+adb version          # debe mostrar Android Debug Bridge version ...
+java -version        # JDK 17 o superior
+npx expo-doctor      # revisa la configuración del proyecto
+```
+
+En el móvil Android:
+
+* Para **instalar por USB con `adb`**: activa *Opciones de desarrollador* (toca
+  7 veces en *Número de compilación* dentro de *Información del teléfono*) y
+  activa *Depuración USB*. Al conectarlo, acepta el aviso de huella RSA.
+* Para **copiar el APK a mano** (modo transferencia de archivos) y abrirlo
+  desde el gestor de archivos no hace falta depuración USB.
+
+**Comprobación:** `adb devices` lista el móvil como `device` cuando está
+conectado con depuración USB activada.
+
 <!-- siguiente-paso -->
