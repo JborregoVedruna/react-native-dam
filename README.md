@@ -163,16 +163,1351 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 
 | Rama | Tema | Puntos |
 | :--- | :--- | :--- |
-| `tema-0` | Crear el proyecto e instalar dependencias | pendiente |
-| `tema-1` | Navegación con Expo Router | pendiente |
-| `tema-2` | Componentes nativos | pendiente |
-| `tema-3` | Estilos y Flexbox | pendiente |
-| `tema-4` | Persistencia local | pendiente |
-| `tema-5` | TanStack Query | pendiente |
-| `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
+| `tema-0` | Crear el proyecto e instalar dependencias | ✅ en la rama `tema-0` |
+| `tema-1` | Navegación con Expo Router | ✅ en la rama `tema-1` |
+| `tema-2` | Componentes nativos | ✅ en la rama `tema-2` |
+| `tema-3` | Estilos y Flexbox | ✅ en la rama `tema-3` |
+| `tema-4` | Persistencia local | ✅ en la rama `tema-4` |
+| `tema-5` | TanStack Query | ✅ en la rama `tema-5` |
+| `tema-6` | Área segura, teclado y ciclo de vida | ✅ en la rama `tema-6` |
 | `tema-7` | Compilar el APK | ✅ en la rama `tema-7` |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 0: Crear el proyecto e instalar dependencias
+
+### Paso 0.1 — Requisitos previos
+
+Antes de escribir código hay que preparar el entorno:
+
+* **Node.js LTS** (22 o superior: es lo que exige Expo SDK 58). Incluye `npm` y `npx`.
+* **Git** para clonar el repositorio.
+* **Un editor**: VS Code con las extensiones *Expo Tools* y *React Native Tools*.
+* **Expo Go** en el móvil (App Store o Google Play) para probar la app escaneando un QR. No es una extensión del editor: es la app del teléfono.
+* **Emuladores**: solo si quieres probar sin teléfono físico (se explica en el paso OPTIONAL final del tema).
+
+```bash
+node -v        # debe ser v22 o superior
+npm -v
+git --version
+```
+
+Aplicado en este proyecto:
+
+* `.nvmrc` fija la versión de Node (`22`) para quien use `nvm`.
+* `package.json` añade `"engines": { "node": ">=22" }`.
+
+**Comprobación:** `node -v` muestra una versión 22 o superior.
+
+### Paso 0.2 — Crear el proyecto con `create-expo-app` y elegir plantilla
+
+`npx` descarga y ejecuta la herramienta oficial sin instalarla de forma global:
+
+```bash
+npx create-expo-app@latest react-native-dam --template blank
+```
+
+Plantillas disponibles:
+
+| Plantilla | Qué crea |
+| :--- | :--- |
+| `default` | Expo Router, TypeScript y una pantalla de ejemplo. |
+| `blank` | Proyecto mínimo en JavaScript con `App.js` y sin navegación. **La usada aquí.** |
+| `blank-typescript` | Igual que `blank` pero con TypeScript. |
+| `tabs` | Proyecto con pestañas ya configuradas con Expo Router. |
+| `bare-minimum` | Proyecto mínimo que además genera las carpetas nativas `android/` e `ios/`. |
+
+En este repositorio el comando ya se ejecutó en `master` (commit *«Initial
+commit»* de la plantilla, más el paso base 1 de la guía). En esta rama no se
+repite: se documenta para poder reconstruir el proyecto desde cero. Lo que sí
+se aplica en este repositorio son los pasos siguientes (dependencias, scripts y
+estructura).
+
+**Comprobación:** tras el comando aparecen `package.json`, `app.json`,
+`assets/`, `node_modules/` y `App.js`.
+
+### Paso 0.3 — Instalar librerías con `npx expo install`
+
+> ⚠️ **Regla de oro:** usa siempre `npx expo install <paquete>` en lugar de
+> `npm install <paquete>`. Expo consulta la versión del SDK (58) y elige la
+> versión compatible de cada librería; con `npm install` podrías romper la
+> compilación nativa.
+
+```bash
+npx expo install @react-native-async-storage/async-storage expo-secure-store \
+  @tanstack/react-query react-native-reanimated react-native-worklets \
+  react-native-gesture-handler
+```
+
+Se instalan las librerías que usan los temas 4, 5 y 9 del temario:
+
+| Paquete | Para qué | Tema |
+| :--- | :--- | :--- |
+| `@react-native-async-storage/async-storage` | Persistir el contador global en el dispositivo. | 4 |
+| `expo-secure-store` | Guardar secretos cifrados (en este clon no se usa: ver Tema 4). | 4 |
+| `@tanstack/react-query` | Caché y estados de peticiones a la API. | 5 |
+| `react-native-reanimated` | Animaciones en el hilo nativo. | 9 |
+| `react-native-worklets` | Requisito de Reanimated 4. | 9 |
+| `react-native-gesture-handler` | Gestos nativos (arrastrar, pulsar…). | 9 |
+
+`expo install` añade además el plugin `expo-secure-store` a `app.json`.
+
+**Comprobación:** `npx expo-doctor` no marca dependencias incompatibles.
+
+### Paso 0.4 — Arrancar el servidor: `npx expo start` y Expo Go
+
+```bash
+npx expo start        # o: npm start
+```
+
+* Aparece un **código QR**. En Android se escanea desde la app **Expo Go**; en
+  iPhone, con la cámara del sistema.
+* El móvil descarga el bundle por la red local y se activa **Fast Refresh**:
+  cada cambio en el código se ve al instante en el teléfono.
+* Teclas de la terminal: `a` abre Android, `i` abre iOS (solo macOS), `w` abre
+  la versión web en el navegador y `r` recarga la app.
+
+Aplicado en `package.json`: dos scripts extra que envuelven opciones útiles.
+
+```json
+"start:clear": "expo start --clear",
+"start:tunnel": "expo start --tunnel"
+```
+
+* `npm run start:clear` limpia la caché de Metro (útil cuando un cambio no se
+  refleja).
+* `npm run start:tunnel` publica el servidor por un túnel, para cuando el móvil
+  y el ordenador no están en la misma red.
+
+**Comprobación:** el QR aparece y al abrirlo en Expo Go se ve la pantalla
+«BIENVENIDOS A MI PAGINA DE APUNTES».
+
+### Paso 0.5 — Estructura del proyecto: `app/` y `src/`
+
+```text
+react-native-dam/
+├── app/                        # Solo pantallas: cada archivo es una ruta
+│   ├── _layout.js              # Stack + proveedores globales
+│   ├── index.js                # Ruta "/"
+│   ├── contador.js             # Ruta "/contador"
+│   ├── contadorcustom.js       # Ruta "/contadorcustom"
+│   ├── contadorglobal/[id].js  # Ruta "/contadorglobal/:id"
+│   ├── rickymorty.js           # Ruta "/rickymorty"
+│   └── +not-found.js           # Ruta 404
+├── src/                        # Código que NO es una ruta
+│   ├── components/             # Boton, Contador, ContadorCustom, ContadorGlobal, RickYMortyList
+│   ├── context/                # CountContext y CountProvider
+│   ├── customhooks/            # useCounter
+│   ├── data/                   # Datos estáticos (navegacion.js)
+│   ├── layouts/                # MainLayout
+│   └── theme/                  # colores.js
+├── assets/                     # Icono, splash e imágenes
+├── app.json                    # Configuración de la app
+└── package.json                # Scripts y dependencias
+```
+
+Regla: **`app/` solo contiene pantallas**; todo lo demás va en `src/` para que
+Expo Router no lo convierta en una URL. Crear un archivo puntual es crear una
+ruta.
+
+Aplicado en este paso: los enlaces del menú que estaban dentro de
+`MainLayout.js` se han movido a `src/data/navegacion.js`
+(`ENLACES_NAVEGACION`), un ejemplo de dato que no es pantalla y debe vivir en
+`src/`.
+
+**Comprobación:** `npm run build:web` sigue generando las mismas rutas.
+
+### Paso 0.6 — Dependencias clave del temario
+
+Resumen de las librerías del curso y dónde se usan en este clon:
+
+| Grupo | Paquetes | En este proyecto | Tema |
+| :--- | :--- | :--- | :--- |
+| Navegación y área segura | `expo-router`, `react-native-screens`, `react-native-safe-area-context`, `expo-linking`, `expo-constants`, `expo-status-bar` | `app/_layout.js`, `app/` y `MainLayout` | 1 |
+| Almacenamiento local | `@react-native-async-storage/async-storage` | Se usa en la rama `tema-4` | 4 |
+| Almacenamiento seguro | `expo-secure-store` | Instalado pero no usado (ver rama `tema-4`) | 4 |
+| Datos de API | `@tanstack/react-query` | Se usa en la rama `tema-5` | 5 |
+| Animaciones y gestos | `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler` | Se usan en la rama `tema-9` | 9 |
+| Estilos con Tailwind (opcional) | `nativewind`, `tailwindcss` | No se instalan: el clon usa `StyleSheet` (ver rama `tema-3`) | 3 |
+| Web | `react-dom`, `react-native-web`, `@expo/metro-runtime` | Necesarios para `npm run web` y `npm run build:web` | 8 |
+
+`expo-router`, `react-native-safe-area-context`, `react-native-screens`,
+`expo-linking`, `expo-constants` y `expo-status-bar` ya venían instalados en
+`master` (paso base 2); el resto se instaló en el paso 0.3.
+
+**Comprobación:** `npm ls --depth=0` lista todos los paquetes sin errores.
+
+### Paso 0.7 (OPTIONAL) — Emulador de Android con Android Studio (AVD)
+
+Solo hace falta si no tienes un teléfono Android a mano:
+
+1. Instala **Android Studio** desde <https://developer.android.com/studio> y, en
+   su asistente, deja marcados **Android SDK**, **Android Emulator** y
+   **Android SDK Command-line Tools**.
+2. Comprueba que la virtualización está activada en la BIOS/UEFI (WHPX en
+   Windows, Hypervisor.framework en macOS, KVM en Linux).
+3. Abre **More Actions → Virtual Device Manager → Create device**, elige un
+   perfil de teléfono (por ejemplo Pixel) y una imagen del sistema Android
+   (API reciente), termina el asistente y arranca el emulador con *play*.
+4. Con el emulador encendido, ejecuta `npx expo start` y pulsa `a` (o
+   `npm run android`). Expo instala Expo Go automáticamente en el emulador y
+   abre la app.
+
+**Comprobación:** `adb devices` lista el emulador (`emulator-5554 device`) y la
+app se abre en él.
+
+---
+
+## Tema 1: Navegación con Expo Router
+
+### Paso 1.1 — Enrutamiento basado en archivos (`app/`)
+
+En Expo Router no hay una tabla de rutas: **cada archivo dentro de `app/` es
+una URL**.
+
+| Archivo | URL |
+| :--- | :--- |
+| `app/index.js` | `/` |
+| `app/contador/index.js` | `/contador` |
+| `app/contadorcustom.js` | `/contadorcustom` |
+| `app/contadorglobal/[id].js` | `/contadorglobal/1`, `/contadorglobal/2`… |
+| `app/rickymorty.js` | `/rickymorty` |
+| `app/+not-found.js` | cualquier URL desconocida (404) |
+
+* Un archivo `index.js` dentro de una carpeta responde a la URL de la carpeta:
+  `app/contador/index.js` → `/contador`.
+* Los segmentos dinámicos van entre corchetes: `app/contadorglobal/[id].js`
+  responde a `/contadorglobal/:id` y el valor se lee con `useLocalSearchParams()`.
+* `+not-found.js` es el comodín: equivale al `path: '*'` de react-dam.
+* Los archivos fuera de `app/` (todo `src/`) no crean rutas.
+
+Aplicado en este paso: `app/contador.js` se ha movido con `git mv` a
+`app/contador/index.js` (la URL `/contador` no cambia). Así la carpeta
+`contador/` queda preparada para colgarle subrutas, por ejemplo
+`app/contador/detalle.js` → `/contador/detalle`.
+
+**Comprobación:** `npm run build:web` muestra la ruta `/contador` igual que
+antes y `/contador` sigue cargando la pantalla del contador.
+
+### Paso 1.2 — Configuración global en `_layout.js`
+
+`app/_layout.js` **no es una pantalla ni tiene URL propia**: es el envoltorio
+que se renderiza alrededor de todas las rutas. Aquí se declara el `<Stack>` que
+apila las pantallas (con su animación de entrada/salida y su botón «Atrás») y
+se montan los proveedores globales:
+
+* `SafeAreaProvider` (márgenes seguros del dispositivo).
+* `CountProvider` (contexto del contador global).
+* `<StatusBar />` de `expo-status-bar`.
+
+```jsx
+<Stack
+  screenOptions={{
+    headerShown: false,                         // cada pantalla pinta su MainLayout
+    contentStyle: { backgroundColor: colores.fondo },
+  }}
+>
+  <Stack.Screen name="index" options={{ title: 'Inicio' }} />
+  <Stack.Screen name="contador/index" options={{ title: 'Contador' }} />
+  <Stack.Screen name="contadorcustom" options={{ title: 'Contador custom' }} />
+  <Stack.Screen name="contadorglobal/[id]" options={{ title: 'Contador global' }} />
+  <Stack.Screen name="rickymorty" options={{ title: 'Rick y Morty' }} />
+  <Stack.Screen name="+not-found" options={{ title: 'Página no encontrada' }} />
+</Stack>
+```
+
+`name` es el nombre del archivo dentro de `app/` sin la extensión (y las
+subcarpetas con `/`). `options.title` se usa en la cabecera nativa y en el
+título de la página web; aquí la cabecera nativa está oculta (`headerShown:
+false`) porque `MainLayout` dibuja la suya propia, pero los títulos quedan
+registrados.
+
+> ⚠️ Cuando la documentación habla de un *navigator* («navegador»), **no se
+> refiere al navegador web** sino al componente que gestiona la navegación: el
+> `Stack`, las `Tabs` o el `Drawer`.
+
+**Comprobación:** `npm run build:web` sigue sacando las 7 rutas y el HTML de
+`/` mantiene el título de la pestaña.
+
+### Paso 1.3 — Stack, Tabs y Drawer: tres formas de navegar
+
+Expo Router no tiene una única forma de navegar: se monta un **layout** (un
+*navigator*) y ese layout decide cómo se presentan las pantallas.
+
+| Layout | Aspecto en pantalla | Cuándo usarlo |
+| :--- | :--- | :--- |
+| **Stack** | Pila: una pantalla encima de otra, con cabecera, botón «Atrás» y animación al entrar y salir. | Flujo lista → detalle y pantallas que se abren sobre la anterior. Es el de `app/_layout.js`. |
+| **Tabs** | Barra fija (normalmente abajo) con secciones hermanas; cada pestaña mantiene su historial. | Secciones de primer nivel que se cambian todo el rato: Inicio, Contador, Custom, Rick y Morty. |
+| **Drawer** | Panel lateral deslizante que se abre con un gesto o con el botón de la cabecera. | Muchas secciones o menú de hamburguesa. |
+
+Lo habitual es **combinarlos**: el `Stack` raíz contiene una pantalla `(tabs)` y
+dentro de la carpeta `(tabs)` va otro `_layout.js` con las pestañas. Es lo que
+se ha aplicado en este paso:
+
+```text
+app/
+├── _layout.js                 # Stack raíz + proveedores
+├── (tabs)/                    # Grupo: los paréntesis NO añaden nada a la URL
+│   ├── _layout.js             # <Tabs> con las 4 pestañas
+│   ├── index.js               # "/"            (pestaña Inicio)
+│   ├── contador/index.js      # "/contador"    (pestaña Contador)
+│   ├── contadorcustom.js      # "/contadorcustom"
+│   └── rickymorty.js          # "/rickymorty"
+├── contadorglobal/[id].js     # "/contadorglobal/1" (se apila sobre las pestañas)
+└── +not-found.js              # 404
+```
+
+```jsx
+// app/(tabs)/_layout.js
+import { Tabs } from 'expo-router';
+
+export default function TabsLayout() {
+  return (
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colores.acentoFuerte }}>
+      <Tabs.Screen name="index" options={{ title: 'Inicio' }} />
+      <Tabs.Screen name="contador/index" options={{ title: 'Contador' }} />
+      <Tabs.Screen name="contadorcustom" options={{ title: 'Custom' }} />
+      <Tabs.Screen name="rickymorty" options={{ title: 'Rick y Morty' }} />
+    </Tabs>
+  );
+}
+```
+
+Se movieron las cuatro pantallas con `git mv` (la URL no cambia) y en
+`app/_layout.js` el `Stack` ahora solo declara `(tabs)`, `contadorglobal/[id]` y
+`+not-found`.
+
+**Drawer (no implementado).** Se importa de `expo-router/drawer` y sustituiría
+al `Stack` raíz:
+
+```jsx
+import { Drawer } from 'expo-router/drawer';
+
+<Drawer>
+  <Drawer.Screen name="(tabs)" options={{ title: 'Inicio' }} />
+  <Drawer.Screen name="contadorglobal/[id]" options={{ title: 'Contador global' }} />
+</Drawer>
+```
+
+No se ha aplicado porque añade complejidad sin aportar nada a este clon, y la
+app ya tiene su menú en `MainLayout`; además el Drawer necesita
+`react-native-reanimated`, `react-native-worklets` y `react-native-gesture-handler`
+(se usan en la rama `tema-9`).
+
+**Comprobación:** `npm run build:web` termina sin errores y las URLs `/`,
+`/contador`, `/contadorcustom` y `/rickymorty` siguen siendo las mismas.
+
+### Paso 1.4 — Navegación imperativa y declarativa
+
+Hay dos formas de moverse entre pantallas:
+
+* **Imperativa (desde código):** `router.push('/ruta')` navega a una ruta,
+  `router.back()` vuelve a la anterior, `router.replace('/ruta')` sustituye la
+  actual y `router.push({ pathname, params })` envía parámetros.
+* **Declarativa (con componentes):** `<Link href="/ruta">` es un enlace; con
+  `asChild` aplica su comportamiento al hijo (`<Pressable>`, `<Text>`…).
+
+```jsx
+import { router, Link } from 'expo-router';
+
+// Imperativa: dentro de un onPress
+<Pressable onPress={() => router.push('/contador')}>
+  <Text>Ir al contador</Text>
+</Pressable>
+<Pressable onPress={() => router.back()}>
+  <Text>Volver</Text>
+</Pressable>
+
+// Declarativa
+<Link href="/rickymorty" asChild>
+  <Pressable><Text>Ir a Rick y Morty</Text></Pressable>
+</Link>
+```
+
+Aplicado en `app/(tabs)/index.js` (Home): se han añadido tres botones, dos que
+usan `router.push()` y `router.back()` y un tercero con `<Link asChild>`.
+El menú de `MainLayout` ya usaba `<Link>` para todas sus entradas.
+
+**Comprobación:** desde `/`, pulsar «Ir al contador» lleva a `/contador`;
+«Volver a la pantalla anterior» regresa a `/`; «Ir a Rick y Morty» abre
+`/rickymorty`.
+
+### Paso 1.5 — Parámetros de ruta (`useLocalSearchParams`)
+
+Para enviar datos a otra pantalla se pasan como parámetros de ruta y la
+pantalla de destino los lee con `useLocalSearchParams()` (siempre llegan como
+`string`, o array de `string` si el parámetro se repite):
+
+```jsx
+// Pantalla que navega: "/contadorglobal/2"
+router.push({ pathname: '/contadorglobal/[id]', params: { id: '2' } });
+// Equivale a: router.push('/contadorglobal/2')
+
+// Pantalla de destino: app/contadorglobal/[id].js
+import { useLocalSearchParams } from 'expo-router';
+const { id } = useLocalSearchParams();   // "2"
+```
+
+Aplicado en `app/(tabs)/index.js` (Home): se ha añadido un `TextInput` para
+escribir el id y un botón que ejecuta
+`router.push({ pathname: '/contadorglobal/[id]', params: { id } })`.
+La pantalla `app/contadorglobal/[id].js` ya leía el parámetro con
+`useLocalSearchParams()` (el equivalente a `useParams()` de react-dam) y lo
+muestra: «Este es el contador con id: …».
+
+**Comprobación:** en `/`, escribir `7` y pulsar «Ir a /contadorglobal/7»; se
+abre la pantalla del contador global con «id: 7». Al cambiar el id (1 → 2) el
+contador global conserva su valor porque el estado vive en el Provider.
+
+---
+
+## Tema 2: Componentes nativos
+
+### Paso 2.1 — Contenedor `<View>` en lugar de `<div>`
+
+En React Native **no existe HTML**: los componentes de `'react-native'` se
+compilan a vistas nativas reales (`UIView` en iOS, `android.view` en Android).
+El contenedor universal es `<View>`:
+
+* Ya trae `display: 'flex'`, pero en móvil la dirección por defecto es
+  **`flexDirection: 'column'`** (vertical), al revés que en la web (`row`).
+* No hace scroll si el contenido se desborda (para eso está `<ScrollView>`).
+* Como cualquier vista, admite `style` (objeto o array de objetos).
+
+| Web (react-dam) | React Native |
+| :--- | :--- |
+| `<div style={{border: 'solid 1px black'}}>` | `<View style={styles.tarjeta}>` |
+| `<main>`, `<header>`, `<footer>` | `<View>` / `<ScrollView>` con estilos |
+
+Aplicado en este paso: se ha creado `src/components/Tarjeta.js`, un `<View>` con
+borde redondeado, y los tres contadores (`Contador`, `ContadorCustom` y
+`ContadorGlobal`) lo usan en lugar de repetir los estilos de la caja.
+
+```jsx
+// src/components/Tarjeta.js
+export default function Tarjeta({ children, style }) {
+  return <View style={[styles.tarjeta, style]}>{children}</View>;
+}
+```
+
+**Comprobación:** las tres tarjetas de contador se ven igual que antes y el
+código de estilos de la caja solo existe una vez.
+
+### Paso 2.2 — La regla de oro del `<Text>`
+
+**Todo texto debe ir dentro de un `<Text>`.** En la web basta con escribir una
+cadena dentro de un `<div>`; en React Native una cadena suelta dentro de un
+`<View>` lanza un error en tiempo de ejecución («Text strings must be rendered
+within a Text component») y la app se cierra.
+
+* Equivalente a `<p>`, `<span>`, `<h1>`…: `<Text>`.
+* Los textos no heredan estilos del contenedor (ver Tema 3): cada `<Text>` lleva
+  sus propios `fontSize`, `color`, etc.
+* Los números y variables también van dentro de `<Text>`: `<Text>Valor: {count}</Text>`.
+
+No ha hecho falta corregir código: todas las pantallas y componentes del clon
+ya envuelven sus textos en `<Text>`. Sirva como ejemplo `app/contadorglobal/[id].js`:
+
+```jsx
+<Text style={styles.id}>Este es el contador con id: {id}</Text>
+```
+
+**Comprobación:** `npm run build:web` compila sin avisos de texto suelto y la
+app arranca sin errores en Expo Go.
+
+### Paso 2.3 — Entrada de texto con `<TextInput>`
+
+`<TextInput>` es el equivalente nativo a `<input>` (y `<textarea>`). Cambia la
+forma de leer lo que se escribe:
+
+| Web (`react-dam`) | React Native |
+| :--- | :--- |
+| `<input value={v} onChange={(e) => setV(e.target.value)} />` | `<TextInput value={v} onChangeText={setV} />` |
+| `<textarea>` | `<TextInput multiline numberOfLines={4} />` |
+| `type="password"` | `secureTextEntry` |
+| — | `keyboardType="numeric"` / `"email-address"` / `"phone-pad"` |
+| `placeholder` + CSS | `placeholder` + `placeholderTextColor` |
+
+```jsx
+const [nombre, setNombre] = useState('');
+
+<TextInput
+  value={nombre}
+  onChangeText={setNombre}
+  placeholder="Escribe tu nombre"
+  placeholderTextColor={colores.textoSecundario}
+  autoCapitalize="words"
+/>
+<Text>Hola, {nombre}</Text>
+```
+
+Aplicado en `app/index.js` (Home): se ha añadido un `<TextInput>` controlado
+para el nombre y un `<Text>` de saludo que se actualiza al escribir. El
+`accessibilityLabel` describe el campo a los lectores de pantalla.
+
+**Comprobación:** en `/`, escribir en el campo actualiza el saludo «Hola, … 👋»
+y, si se borra, vuelve el texto de ayuda.
+
+### Paso 2.4 — Interacción táctil con `<Pressable>`
+
+`<Pressable>` sustituye a `<button>` y a `onClick`. Todo lo táctil pasa por
+`onPress`, y para el feedback visual se le puede pasar una **función** al
+`style` que recibe `{ pressed }`:
+
+```jsx
+<Pressable
+  onPress={() => confirmar()}
+  style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+  android_ripple={{ color: 'rgba(124, 58, 237, 0.10)' }}
+  hitSlop={8}
+>
+  <Text style={styles.textoBoton}>Confirmar</Text>
+</Pressable>
+```
+
+| Prop | Para qué | Equivalente web |
+| :--- | :--- | :--- |
+| `onPress` | Acción al soltar tras pulsar. | `onClick` |
+| `style={({ pressed }) => [...]}` | Cambia el estilo mientras se mantiene pulsado. | `:active` (CSS) |
+| `android_ripple` | Onda de tinta Material en Android. | — |
+| `hitSlop` | Amplía la zona táctil sin agrandar el botón. | — |
+| `disabled` | Desactiva el botón (y bloquea `onPress`). | `disabled` |
+| `accessibilityRole="button"` | Anuncia el rol a los lectores de pantalla. | `role="button"` |
+
+Ojo: **`<Pressable>` no es un `<button>`**; no tiene texto propio, así que el
+texto va dentro de un `<Text>`. Otra diferencia: en móvil no existe `:hover`,
+por eso el estado pulsado se pinta con `pressed`.
+
+Aplicado en `src/components/Boton.js`, que usan todos los contadores y los
+botones de la app: se ha añadido `android_ripple`, `hitSlop={8}`,
+`accessibilityState={{ disabled }}`, `overflow: 'hidden'` (para que la onda
+respete las esquinas redondeadas) y altura mínima táctil de 44 px. El feedback
+con `pressed` ya lo tenía.
+
+**Comprobación:** al pulsar los botones `+`, `-` y `reset`, el botón cambia de
+color mientras se mantiene pulsado y en Android aparece la onda.
+
+### Paso 2.5 — Listas eficientes: `<ScrollView>`, `<FlatList>` y `<SectionList>`
+
+En la web las listas se hacían con `.map()` dentro de un `<div>`. En React
+Native hay tres componentes según el caso:
+
+| Componente | Cuándo usarlo | Cómo se usa |
+| :--- | :--- | :--- |
+| `<ScrollView>` | Contenido corto o poco dinámico (formularios, ajustes, detalle). | Monta **todos** los hijos a la vez. |
+| `<FlatList>` | Listas largas o dinámicas de elementos del mismo tipo (feed, mensajes, resultados). | **Virtualiza**: solo monta los elementos visibles. `data`, `keyExtractor`, `renderItem`. |
+| `<SectionList>` | Elementos agrupados por categorías (temario por temas, agenda por días, ajustes). | Un `FlatList` con cabeceras: `sections: [{ titulo, data }]`, `renderSectionHeader`. |
+
+Reglas prácticas:
+
+* **No anides** una `FlatList`/`SectionList` dentro de un `ScrollView` en la
+  misma dirección (rompe la virtualización y avisa). Por eso `MainLayout` tiene
+  la prop `scroll={false}` y deja que la lista ocupe el cuerpo.
+* El antiguo `ListView` está obsoleto: se sustituye por `FlatList` y
+  `SectionList`.
+* En `ScrollView` el estilo del contenido va en `contentContainerStyle` (no en
+  `style`, que solo afecta al marco visible).
+
+Aplicado en este paso: `app/index.js` (Home) usa `<SectionList>` agrupando las
+secciones de la app en **Contadores**, **Datos y API** y **Navegación**. El
+saludo y el `TextInput` del paso 2.3 pasan a `ListHeaderComponent`, las
+categorías son cabeceras de sección (`renderSectionHeader`) y cada fila se
+navega con `router.push(item.ruta)`. `MainLayout` recibe `scroll={false}`.
+
+```jsx
+<SectionList
+  sections={SECCIONES}
+  keyExtractor={(item) => item.id}
+  ListHeaderComponent={cabecera}
+  renderSectionHeader={({ section }) => <Text>{section.titulo}</Text>}
+  renderItem={({ item }) => (
+    <Pressable onPress={() => router.push(item.ruta)}>
+      <Text>{item.etiqueta}</Text>
+    </Pressable>
+  )}
+/>
+```
+
+`<FlatList>` ya se venía usando en `src/components/RickYMortyList.js` y
+`<ScrollView>` en `MainLayout` y en la barra de navegación.
+
+**Comprobación:** `npm run build:web` compila sin errores; en `/`, la lista
+muestra las tres cabeceras y al pulsar cada fila abre su pantalla (incluida la
+ruta 404). El saludo del `TextInput` sigue funcionando en la cabecera.
+
+---
+
+## Tema 3: Estilos y Flexbox en móvil
+
+### Paso 3.1 — Flexbox por defecto en columna (`flexDirection: 'column'`)
+
+En React Native **no hay CSS externo**: los estilos son objetos de JavaScript
+que se crean con `StyleSheet.create()` y se aplican en la prop `style`. Se
+puede pasar un objeto o un array (`style={[styles.base, activo && styles.activo]}`).
+
+Flexbox funciona igual que en la web, pero con una diferencia clave: **toda
+`<View>` es ya un contenedor Flex y su dirección por defecto es `column`**
+(vertical), no `row` como en CSS web. Por eso no hace falta `display: 'flex'`,
+y para poner cosas en fila hay que escribir `flexDirection: 'row'` de forma
+explícita.
+
+| CSS web | React Native (valor por defecto) |
+| :--- | :--- |
+| `display: block` apila en vertical | `View` con `flexDirection: 'column'` |
+| `display: flex; flex-direction: row` | `flexDirection: 'row'` explícito |
+| `justify-content: space-between` | `justifyContent: 'space-between'` |
+| `align-items: center` | `alignItems: 'center'` |
+| `gap: 8px` | `gap: 8` (soportado) |
+| `flex: 1` | `flex: 1` |
+
+Ojo con los ejes: en `column` el eje principal es el vertical
+(`justifyContent` reparte arriba/abajo) y el cruzado el horizontal
+(`alignItems` alinea izquierda/derecha); en `row` se intercambian.
+
+Aplicado en este paso: se ha creado `src/components/DemoFlexbox.js`, un panel
+que pinta tres cajas dentro de un `<View>` **sin `flexDirection`** para
+comprobar que se apilan en columna, y se ha añadido a la pantalla de inicio
+(`app/index.js`).
+
+```jsx
+<View style={{ gap: 8 }}>{/* column por defecto */}</View>
+
+<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+  <Text>Izquierda</Text>
+  <Text>Derecha</Text>
+</View>
+```
+
+**Comprobación:** `npm run build:web` compila sin errores y en `/` las tres
+cajas del panel aparecen una debajo de otra.
+
+### Paso 3.2 — Sin unidades de medida (`px`, `rem`, `em`)
+
+En React Native **no se escribe ninguna unidad**:
+
+```js
+// ❌ No compila / se ignora en nativo
+{ fontSize: '16px', padding: '1rem', margin: '8em' }
+
+// ✅ Números puros
+{ fontSize: 16, padding: 16, margin: 8 }
+```
+
+Esos números representan **píxeles independientes de densidad** (`dp` en
+Android, `pt` en iOS): el sistema escala el valor según la pantalla, así que se
+ven igual de proporcionados en un móvil pequeño y en una tableta. Solo se usan
+cadenas en los **porcentajes** (`width: '100%'`, `height: '50%'`) y en valores
+especiales como `'auto'`.
+
+Para no repetir números mágicos, se centralizan en un archivo de tema.
+
+Aplicado en este paso: se ha creado `src/theme/espaciado.js` con tres escalas
+(`espaciado`, `radio` y `texto`) y `DemoFlexbox` las usa en lugar de literales.
+
+```js
+// src/theme/espaciado.js
+export const espaciado = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
+export const radio = { sm: 10, md: 12, lg: 18, pill: 999 };
+export const texto = { sm: 13, base: 14, md: 15, lg: 18, xl: 24 };
+```
+
+**Comprobación:** `npm run build:web` compila sin avisos; el aspecto del panel
+y del resto de la app no cambia.
+
+### Paso 3.3 — Sin herencia de estilos en cascada
+
+En CSS web, si pones `color: red` en un `<div>`, todos los textos de dentro lo
+heredan. **En React Native no ocurre**: los estilos se aplican solo al
+componente que los recibe.
+
+```jsx
+<View style={{ color: 'red', fontSize: 22 }}>
+  <Text>Se ve con el estilo por defecto, NO en rojo ni a 22</Text>
+  <Text style={{ color: 'red', fontSize: 22 }}>Este sí</Text>
+</View>
+```
+
+Consecuencias prácticas:
+
+* Cada `<Text>` define su `fontSize`, `color`, `fontWeight`… que necesita.
+  Los estilos compartidos se reutilizan con un objeto o un array de estilos
+  (`style={[styles.texto, styles.negrita]}`) o con un componente propio.
+* Las props del `Text` (`allowFontScaling`, `numberOfLines`…) no pasan a los
+  hijos: en React Native no existe `<Text>` anidado que herede como en HTML.
+* `color` no funciona en `<View>`: solo aplica a `<Text>` (y a bordes con
+  `borderColor`).
+
+Aplicado en este paso: el bloque «Sin herencia de estilos en cascada» de
+`src/components/DemoFlexbox.js`. La caja padre lleva `color: rojo` y
+`fontSize: 22`; el primer `<Text>` hijo, sin estilos tipográficos, se ve con el
+estilo por defecto, y el segundo define los suyos.
+
+**Comprobación:** `npm run build:web` compila sin errores y en `/` el primer
+texto del bloque se ve oscuro y de tamaño normal pese al color rojo del padre.
+
+### Paso 3.4 (OPTIONAL) — NativeWind: Tailwind CSS en React Native
+
+NativeWind permite escribir clases de utilidad de Tailwind en las props
+`className` de los componentes nativos:
+
+```jsx
+<View className="flex-1 items-center justify-center bg-white">
+  <Text className="text-xl font-bold text-slate-900">Hola</Text>
+</View>
+```
+
+Cómo se instalaría y configuraría (NO aplicado en este proyecto):
+
+```bash
+npx expo install nativewind tailwindcss react-native-reanimated \
+  react-native-worklets react-native-safe-area-context
+```
+
+1. `tailwind.config.js` con `presets: [require('nativewind/preset')]` y
+   `content: ['./app/**/*.{js,jsx}', './src/**/*.{js,jsx}']`.
+2. `global.css` con `@tailwind base; @tailwind components; @tailwind utilities;`.
+3. `babel.config.js` con el preset `nativewind/babel` (y el de worklets de
+   Reanimated).
+4. `metro.config.js` con `withNativeWind(config, { input: './global.css' })`.
+5. `app.json`: `web.bundler: "metro"` (ya está en este proyecto) e importar
+   `./global.css` en `app/_layout.js`.
+6. Envolver la app o configurar `cssInterop` para los componentes de terceros.
+
+**Por qué no se ha instalado en este clon:** el clon de `react-dam` ya tiene su
+sistema de estilos con `StyleSheet.create()` y una paleta centralizada en
+`src/theme/colores.js`, y el temario recomienda aprender primero la API nativa
+de estilos. Añadir NativeWind cambiaría la configuración de Babel y Metro de
+todo el proyecto (afectando a los temas 0, 1, 8 y 9) sin necesidad, y habría
+que mantener dos enfoques de estilos a la vez. Queda documentado para un
+proyecto nuevo que parta de Tailwind.
+
+**Comprobación:** no hay cambios de código; `npm run build:web` sigue
+funcionando igual con `StyleSheet`.
+
+---
+
+## Tema 4: Persistencia local (AsyncStorage, SecureStore y useContext)
+
+### Paso 4.1 — AsyncStorage: el `localStorage` del móvil
+
+En React Native **no existe `window.localStorage`**. El equivalente es
+`@react-native-async-storage/async-storage`, un almacén clave-valor del
+dispositivo:
+
+```bash
+npx expo install @react-native-async-storage/async-storage
+```
+
+| `localStorage` (web) | `AsyncStorage` (móvil) |
+| :--- | :--- |
+| Síncrono: `localStorage.getItem('k')` | Asíncrono: `await AsyncStorage.getItem('k')` |
+| Devuelve `string \| null` | Devuelve `Promise<string \| null>` |
+| `setItem`, `removeItem`, `clear` | `setItem`, `removeItem`, `clear` (todos Promise) |
+| Solo strings | Solo strings: usa `JSON.stringify`/`JSON.parse` |
+
+Detalles importantes:
+
+* **Todo es asíncrono**: usa `async/await` (o `.then()`) y envuelve las
+  llamadas en `try/catch`; el almacenamiento puede fallar (disco lleno, permisos).
+* **Solo guarda strings**: un número se guarda con `String(valor)` y se
+  recupera con `Number(valor)`; un objeto, con `JSON.stringify`/`JSON.parse`.
+* **No cifra**: sirve para progreso, preferencias y apuntes; nunca para
+  contraseñas ni tokens.
+* Usa **claves con prefijo propio** (aquí `@react_native_dam/…`) para no chocar
+  con otros datos.
+* Funciona también en web (react-native-web usa IndexedDB/localStorage por
+  debajo), así que `npm run build:web` sigue funcionando.
+
+Aplicado en este paso: se ha instalado la librería y se ha creado
+`src/storage/contadorStorage.js` con tres funciones (`leerContador`,
+`guardarContador`, `borrarContador`), la clave `@react_native_dam/contador` y
+`try/catch` en cada operación. El módulo se conecta al contador global en el
+paso 4.5.
+
+```js
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+await AsyncStorage.setItem('@react_native_dam/contador', String(3));
+const valor = await AsyncStorage.getItem('@react_native_dam/contador'); // '3'
+await AsyncStorage.removeItem('@react_native_dam/contador');
+```
+
+**Comprobación:** `npm ls @react-native-async-storage/async-storage` muestra la
+versión instalada y `npm run build:web` sigue compilando.
+
+### Paso 4.2 — Expo Secure Store: datos sensibles cifrados
+
+`expo-secure-store` guarda pares clave-valor **cifrados por el sistema
+operativo**: Keychain en iOS y Keystore en Android. Está pensado para secretos
+pequeños (tokens JWT, refresh tokens, contraseñas, claves de API).
+
+```bash
+npx expo install expo-secure-store
+```
+
+```js
+import * as SecureStore from 'expo-secure-store';
+
+// Las claves solo admiten letras, números, '.', '-' y '_'
+await SecureStore.setItemAsync('tema4_token_demo', 'eyJhbGciOiJIUzI1Ni...');
+const token = await SecureStore.getItemAsync('tema4_token_demo');
+await SecureStore.deleteItemAsync('tema4_token_demo');
+
+// En web devuelve false
+const disponible = await SecureStore.isAvailableAsync();
+```
+
+Limitaciones a tener en cuenta:
+
+* **Solo Android, iOS y tvOS**: en web no existe, y `npm run build:web` de este
+  proyecto es un objetivo real (tema 8), así que cualquier uso debería ir
+  protegido con `Platform.OS !== 'web'`.
+* Solo strings y valores pequeños (unos 2 KB recomendados): para objetos,
+  `JSON.stringify`.
+* En iOS el valor sobrevive a reinstalar la app con el mismo bundle ID; en
+  Android se borra al desinstalar.
+* Requiere un *development build* o Expo Go (que ya incluye el módulo); no
+  basta con recargar el bundle en una app nativa propia.
+
+**Por qué no se ha implementado en este clon:** la app no maneja ningún dato
+sensible. Lo único que se persiste es el valor del contador global, que no es
+un secreto y además debe funcionar en web, así que va en AsyncStorage (paso
+4.5). Guardar el contador en SecureStore sería más lento, limitaría el tamaño y
+rompería la versión web. El mismo patrón de lectura/escritura que se explica en
+el paso 4.5 se aplicaría con `SecureStore.getItemAsync`/`setItemAsync` en una
+app con login. Tampoco se ha instalado la dependencia para no añadir un módulo
+nativo sin uso.
+
+**Comprobación:** no hay cambios de código; el tema queda documentado y
+`npm run build:web` sigue igual.
+
+### Paso 4.3 — Comparativa: AsyncStorage vs Expo Secure Store
+
+| Criterio | AsyncStorage | Expo Secure Store |
+| :--- | :--- | :--- |
+| Cifrado | ❌ Texto plano en el almacenamiento de la app | ✅ Cifrado por el SO (Keychain / Keystore) |
+| Plataformas | Android, iOS y **web** | Solo Android, iOS y tvOS (**no web**) |
+| Tipo de dato | Solo strings (JSON con `JSON.stringify`) | Solo strings, valores pequeños (~2 KB) |
+| Velocidad | Muy rápido | Más lento (cifra y descifra en cada acceso) |
+| Tamaño | Sin límite práctico para textos y JSON | Recomendado < 2 KB por valor |
+| Persistencia al desinstalar | Se borra | iOS: sobrevive (mismo bundle ID); Android: se borra |
+| Uso típico | Progreso, ajustes, apuntes, caché sencilla | Tokens de sesión, contraseñas, claves API |
+| API | `getItem`/`setItem`/`removeItem` | `getItemAsync`/`setItemAsync`/`deleteItemAsync` |
+
+**Regla práctica:** si el dato no debe aparecer en texto plano cuando alguien
+accede al almacenamiento del dispositivo, va en **Secure Store**; el resto, en
+**AsyncStorage**. Ambos son asíncronos y se usan con `async/await` y
+`try/catch`.
+
+Decisión en este clon: el contador global va en **AsyncStorage** porque no es
+un secreto y la app también se publica en web (tema 8), donde Secure Store no
+existe.
+
+**Comprobación:** no hay cambios de código; la tabla resume el criterio que se
+aplica en el paso 4.5.
+
+### Paso 4.4 — Estado global con `useContext` (sin librerías externas)
+
+Para compartir un dato entre pantallas alejadas del árbol no hace falta
+Redux ni Zustand: `createContext` + un Provider + un hook personalizado
+resuelven el caso.
+
+1. **Crear el contexto** (`src/context/CountContext/CountContext.js`):
+   `export const CountContext = createContext(null);`
+2. **Montar el Provider** en la raíz (`app/_layout.js`) con el estado que se
+   comparte: `<CountProvider>` guarda `{ count, setCount }` con `useState` y
+   lo publica en `value`.
+3. **Leerlo** con `useContext(CountContext)`.
+4. **Encapsular el acceso en un hook** (`useCount`): menos imports repetidos y
+   un error claro si un componente se usa fuera del Provider.
+
+```js
+// src/customhooks/useCount.js
+import { useContext } from 'react';
+import { CountContext } from '../context/CountContext/CountContext';
+
+export default function useCount() {
+  const contexto = useContext(CountContext);
+  if (!contexto) {
+    throw new Error('useCount debe usarse dentro de <CountProvider>');
+  }
+  return contexto;
+}
+```
+
+Como el estado vive en memoria, cambiar `count` actualiza **todas** las
+pantallas que lo leen a la vez (por eso `/contadorglobal/1` y
+`/contadorglobal/2` muestran el mismo valor). La persistencia en disco es un
+complemento en paralelo, no sustituye al estado de React.
+
+Aplicado en este paso: se ha creado `src/customhooks/useCount.js`,
+`CountContext` pasa a tener `null` como valor por defecto (para poder detectar
+el uso fuera del Provider) y `ContadorGlobal` ya no importa `useContext` ni
+`CountContext`: usa `useCount()`.
+
+**Comprobación:** cambiar el valor en `/contadorglobal/1` y navegar a
+`/contadorglobal/2` sigue mostrando el mismo número; `npm run build:web` pasa.
+
+### Paso 4.5 — Patrón: leer al montar y guardar al cambiar
+
+El patrón para persistir estado global es siempre el mismo:
+
+1. **Al montar**, un `useEffect` lee la clave con
+   `AsyncStorage.getItem` (con `Promise.all` si son varias) y, si hay valor,
+   lo carga en el estado. Una bandera `cargado`/`cargando` evita guardar el
+   valor inicial por error y evita parpadeos en la interfaz.
+2. **Al cambiar**, primero se actualiza el estado de React (la UI responde al
+   instante) y después se escribe en disco con `setItem`.
+3. **Al reiniciar**, se pone el estado a su valor inicial y se borra la clave
+   con `removeItem`.
+
+Aplicado en este paso:
+
+* `src/context/CountContext/CountProvider.js`: lee el contador al montar,
+  guarda cada cambio en AsyncStorage (solo cuando `cargado` es `true`),
+  expone `reiniciar` (estado a 0 + `borrarContador()`) y `cargando`, y
+  memoiza el `value` con `useMemo`.
+* `src/components/ContadorGlobal.js`: mientras `cargando` es `true` muestra
+  «Cargando contador guardado…»; añade el botón **«Reiniciar y borrar
+  guardado»**.
+
+```js
+// Resumen del Provider
+useEffect(() => {                     // 1) leer al montar
+  leerContador().then((guardado) => {
+    if (guardado !== null) setCountState(guardado);
+    setCargado(true);
+  });
+}, []);
+
+useEffect(() => {                     // 2) guardar al cambiar
+  if (!cargado) return;
+  guardarContador(count);
+}, [count, cargado]);
+
+const reiniciar = useCallback(() => { // 3) reiniciar
+  setCountState(0);
+  borrarContador();
+}, []);
+```
+
+El mismo patrón se aplica a una sesión cambiando `AsyncStorage` por
+`SecureStore.getItemAsync` / `setItemAsync` (paso 4.2).
+
+**Comprobación:** en `/contadorglobal/1` pulsa `+` varias veces, recarga la
+página o cierra y reabre la app: el valor se conserva. Pulsa «Reiniciar y
+borrar guardado» y recarga: vuelve a 0.
+
+---
+
+## Tema 5: TanStack Query (React Query)
+
+### Paso 5.1 — El problema de pedir datos a mano
+
+Antes de instalar nada conviene ver qué se hace hoy en
+`src/components/RickYMortyList.js` (en `master`), donde la petición a la API se
+gestiona con `useEffect` + `useState`:
+
+```js
+const [items, setItems] = useState([]);
+const [page, setPage] = useState(1);
+const [cargando, setCargando] = useState(true);
+const [error, setError] = useState(null);
+
+useEffect(() => {
+  let cancelado = false;
+  async function cargar() {
+    try {
+      setCargando(true);
+      setError(null);
+      const respuesta = await fetch(urlPagina(page));
+      if (!respuesta.ok) throw new Error(`La API respondió con ${respuesta.status}`);
+      const json = await respuesta.json();
+      if (!cancelado) setItems(json.results ?? []);
+    } catch (fallo) {
+      if (!cancelado) { setItems([]); setError(fallo.message); }
+    } finally {
+      if (!cancelado) setCargando(false);
+    }
+  }
+  cargar();
+  return () => { cancelado = true; };
+}, [page]);
+```
+
+Este enfoque funciona, pero obliga a gestionar a mano:
+
+* **Tres estados** por cada petición (`data`, `cargando`, `error`) y sus
+  combinaciones.
+* **Condiciones de carrera** si se cambia de página rápido (la petición vieja
+  puede llegar después que la nueva; por eso la bandera `cancelado`).
+* **Caché**: al ir a otra pantalla y volver se pierde todo y se vuelve a pedir.
+* **Reintentos** y **refresco** al volver a la pantalla: hay que programarlos.
+* **Peticiones duplicadas** si dos componentes piden lo mismo a la vez.
+
+TanStack Query (React Query) resuelve ese trabajo con una caché compartida
+por `queryKey`, reintentos automáticos y estados listos para pintar. No
+sustituye a React: sigue siendo un hook, pero se encarga del **estado de
+servidor**.
+
+En este paso no se toca código: el `useEffect` de `RickYMortyList` es el punto
+de partida que se sustituirá en los pasos 5.2 y 5.3.
+
+**Comprobación:** abre `/rickymorty`, cambia de página y observa que sin caché
+cada vuelta a la pantalla empieza con el indicador de carga.
+
+### Paso 5.2 — `QueryClient` y `QueryClientProvider` en la raíz
+
+```bash
+npx expo install @tanstack/react-query
+```
+
+Igual que la app se envuelve con `CountProvider`, para usar TanStack Query hay
+que envolver **todo el árbol** (la navegación incluida) con
+`QueryClientProvider` y pasarle un `QueryClient`.
+
+```jsx
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+// Fuera del componente: se crea una sola vez para toda la vida de la app.
+const clienteConsultas = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,                    // reintentos automáticos si falla la red
+      staleTime: 60 * 1000,        // 1 minuto de datos "frescos" en caché
+      refetchOnWindowFocus: false, // no recargar al volver a la pestaña (web)
+    },
+  },
+});
+
+<QueryClientProvider client={clienteConsultas}>
+  <CountProvider>
+    <Stack ... />
+  </CountProvider>
+</QueryClientProvider>
+```
+
+Puntos clave:
+
+* **`new QueryClient(...)` nunca dentro del componente**: si se creara en cada
+  render, la caché se reiniciaría constantemente y no serviría de nada.
+* `QueryClientProvider` se monta en `app/_layout.js` para que las pantallas y
+  el Stack compartan la misma caché.
+* Los `defaultOptions` fijan valores para todas las consultas; cada `useQuery`
+  puede sobrescribirlos.
+
+Aplicado en este paso: instalada la librería y configurado
+`app/_layout.js` con el `clienteConsultas` a nivel de módulo y el
+`QueryClientProvider` envolviendo a `CountProvider` y al `Stack`.
+
+**Comprobación:** `npm run build:web` y `npm ls @tanstack/react-query`
+terminan sin errores.
+
+### Paso 5.3 — `useQuery`: leer datos de una API
+
+`useQuery` recibe un objeto con:
+
+* **`queryKey`**: array que identifica la entrada en caché. Dos componentes con
+  la misma clave comparten datos al instante; si cambia algún elemento de la
+  clave (`['personajes', page]`), se considera otra consulta.
+* **`queryFn`**: función que devuelve una Promesa (aquí `fetch` + `json()`).
+  Debe lanzar error si la respuesta no es `ok` para que Query lo detecte.
+* Opciones como `staleTime` (cuánto tiempo los datos se consideran frescos),
+  `retry` o `enabled`.
+
+Devuelve un objeto con todo lo necesario para pintar:
+
+| Propiedad | Significado |
+| :--- | :--- |
+| `data` | Última respuesta correcta (o `undefined`). |
+| `isPending` | Primera carga y aún no hay datos: pinta el *spinner*. |
+| `isFetching` | Hay una descarga en curso, aunque ya haya datos en caché. |
+| `isError` / `error` | La petición falló (tras los reintentos) y el motivo. |
+| `refetch()` | Fuerza una nueva petición. |
+| `dataUpdatedAt` | Momento en que se actualizaron los datos en caché. |
+
+Aplicado en este paso: `src/components/RickYMortyList.js` ya no usa
+`useEffect` ni los estados `items`/`cargando`/`error` (y desaparece la bandera
+`cancelado`, porque Query descarta respuestas de consultas anteriores). Ahora:
+
+```js
+const { data, isPending, isFetching, isError, error, refetch } = useQuery({
+  queryKey: ['personajes', page],
+  queryFn: () => pedirPersonajes(page),
+  staleTime: 5 * 60 * 1000,
+});
+```
+
+* `pedirPersonajes(page)` lanza error si `respuesta.ok` es `false`.
+* Mientras `isPending` se ve el `ActivityIndicator`; si `isFetching` y ya había
+  datos se ve «Actualizando…».
+* Si `isError`, se muestra el mensaje y el botón «Reintentar» llama a
+  `refetch`.
+* Los botones Anterior/Siguiente se deshabilitan mientras `isFetching` y el de
+  Siguiente también en la última página (`data.info.pages`).
+* La tarjeta muestra la página actual (`pagina: X / total`) y la hora de los
+  datos en caché (`dataUpdatedAt`).
+
+Al volver a una página ya visitada hace menos de 5 minutos, los datos salen
+de la caché al instante y no se repite la petición a la API.
+
+**Comprobación:** en `/rickymorty` cambiar de página y volver a una ya vista
+muestra los personajes sin spinner; cortando la red aparece el mensaje de
+error y «Reintentar» vuelve a pedir los datos.
+
+### Paso 5.4 — `useMutation`: crear, modificar o borrar datos
+
+Para operaciones de escritura (`POST`, `PUT`, `PATCH`, `DELETE`) se usa
+`useMutation`:
+
+```js
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+const queryClient = useQueryClient();
+
+const crearTema = useMutation({
+  mutationFn: (nuevoTema) =>
+    fetch('/api/temario', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(nuevoTema),
+    }).then((r) => {
+      if (!r.ok) throw new Error('No se pudo guardar');
+      return r.json();
+    }),
+  onSuccess: () => {
+    // Marca la caché como obsoleta: los useQuery activos se refrescan solos.
+    queryClient.invalidateQueries({ queryKey: ['temario'] });
+  },
+  onMutate: async (nuevoTema) => {
+    // Opción optimista: actualiza la caché antes de que responda el servidor.
+    await queryClient.cancelQueries({ queryKey: ['temario'] });
+  },
+});
+
+// En la interfaz: crearTema.mutate(datos) o await crearTema.mutateAsync(datos)
+// Estados: crearTema.isPending, crearTema.isError, crearTema.isSuccess
+```
+
+* `mutate` no devuelve Promesa; `mutateAsync` sí y permite `try/catch`.
+* Lo habitual al terminar con éxito es llamar a
+  `queryClient.invalidateQueries({ queryKey: [...] })` para que las listas se
+  vuelvan a pedir.
+* La actualización optimista (`onMutate` + `onError` para revertir) hace que
+  la interfaz responda antes que el servidor.
+
+**Por qué no se ha implementado en este clon:** la única API que usa la app es
+la de Rick y Morty (`rickandmortyapi.com`), que es pública y **de solo
+lectura**: no acepta `POST`, `PUT` ni `DELETE` sin autenticación y no hay
+ningún recurso propio que crear. El contador global se persiste en el
+dispositivo con AsyncStorage (tema 4), no en un servidor. Por eso aquí solo se
+usa `useQuery`; `useMutation` quedaría para una API con escritura (por ejemplo
+un backend propio de apuntes), con el patrón de arriba.
+
+**Comprobación:** no hay cambios de código; `npm run build:web` sigue igual y
+en `/rickymorty` las consultas funcionan con `useQuery`.
+
+### Paso 5.5 — Cuándo usar cada herramienta
+
+| Herramienta | Qué guarda | ¿Sobrevive al cierre? | ¿Compartida entre pantallas? | Ejemplo en este clon |
+| :--- | :--- | :--- | :--- | :--- |
+| `useState` | Estado local de un componente. | ❌ | ❌ | Valor de `Contador` o página actual de `RickYMortyList`. |
+| `useContext` | Estado de interfaz/global en memoria. | ❌ | ✅ | Contador global (`CountProvider` + `useCount`). |
+| `AsyncStorage` | Datos locales persistidos (clave-valor, sin cifrar). | ✅ | ✅ (al leerlos) | Contador global guardado entre sesiones (tema 4). |
+| `SecureStore` | Secretos cifrados por el SO. | ✅ | ✅ (al leerlos) | No usado: la app no maneja secretos (tema 4). |
+| TanStack Query | **Estado de servidor**: datos que viven en una API. | ✅ en caché mientras la app vive (no tras cerrarla) | ✅ por `queryKey` | Lista de Rick y Morty (`['personajes', page]`). |
+
+Reglas para elegirlo:
+
+* ¿El dato lo manda un servidor y puede cambiar sin que el usuario haga nada?
+  → **TanStack Query** (caché, reintentos, refresco, estados de carga).
+* ¿Es una preferencia o progreso que debe seguir ahí al reabrir la app?
+  → **AsyncStorage** (y si es un secreto, **SecureStore**).
+* ¿Es estado de la interfaz que solo importa mientras la app está abierta?
+  → **`useState`** en el componente o **`useContext`** si lo necesitan varias
+  pantallas.
+* El estado global de React y la caché de Query son compatibles: el
+  `CountProvider` sigue en `app/_layout.js` junto al `QueryClientProvider`.
+
+Resumen de la rama `tema-5`: instalado `@tanstack/react-query`, creado el
+`QueryClient` con `retry: 1`, `staleTime: 60 s` y
+`refetchOnWindowFocus: false`, envuelto todo con `QueryClientProvider` y
+migrado `RickYMortyList` de `useEffect` a `useQuery`; `useMutation` queda
+documentado para cuando exista una API con escritura.
+
+**Comprobación:** `npm run build:web` termina sin errores; en `/rickymorty` la
+lista carga con caché y `npm ls @tanstack/react-query` muestra la versión.
+
+---
+
+## Tema 6: Área segura, teclado y ciclo de vida
+
+### Paso 6.1 — `SafeAreaView` (área segura)
+
+Los móviles tienen **muesca/notch/Dynamic Island** arriba y **barra de gestos**
+abajo, y Android 15+ dibuja las apps *edge-to-edge* (a pantalla completa detrás
+de las barras del sistema). Sin protección, la cabecera quedaría tapada por el
+reloj o la batería y el pie por la barra de gestos.
+
+* `SafeAreaProvider` se monta **una sola vez** en `app/_layout.js`; mide el
+  área segura real del dispositivo y la reparte por contexto.
+* `SafeAreaView` se importa de **`react-native-safe-area-context`**, no de
+  `react-native` (la versión del core está obsoleta y no contempla el
+  edge-to-edge de Android).
+* `edges={['top', 'bottom']}` elige qué bordes se rellenan automáticamente.
+* `initialWindowMetrics` en el Provider da valores aproximados en el primer
+  render para evitar un parpadeo antes de la medición asíncrona.
+
+```jsx
+// app/_layout.js
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
+
+<SafeAreaProvider initialMetrics={initialWindowMetrics}>
+  {/* navegación */}
+</SafeAreaProvider>
+
+// src/layouts/MainLayout.js
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const BORDES_SEGUROS = ['top', 'bottom'];
+<SafeAreaView style={styles.contenedor} edges={BORDES_SEGUROS}>…</SafeAreaView>
+```
+
+Aplicado en este paso: `app/_layout.js` pasa `initialMetrics={initialWindowMetrics}`
+al `SafeAreaProvider` y `src/layouts/MainLayout.js` extrae los bordes a la
+constante `BORDES_SEGUROS` y recuerda en comentarios el import correcto. Como
+todas las pantallas usan `MainLayout`, todas heredan el área segura.
+
+**Comprobación:** en un móvil con notch o en el emulador, la cabecera («MyApp»)
+queda por debajo de la barra de estado y el pie por encima de la barra de
+gestos; en web no hay ningún cambio visible.
+
+### Paso 6.2 — `useSafeAreaInsets`: los márgenes en números
+
+`SafeAreaView` aplica relleno automático, pero a veces el diseño necesita el
+número exacto (un botón flotante, una cabecera propia, un modal…). Para eso
+está el hook `useSafeAreaInsets()`:
+
+```js
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const insets = useSafeAreaInsets(); // { top, right, bottom, left } en dp/pt
+```
+
+* Devuelve los cuatro márgenes ya medidos por el `SafeAreaProvider` raíz.
+* En web los cuatro valen `0`; en un móvil con notch, `top` suele ser ~44-59 y
+  `bottom` reserva la barra de gestos.
+* Solo funciona dentro de un `SafeAreaProvider`.
+
+Aplicado en este paso: se ha creado `src/components/InfoAreaSegura.js`, que
+lee `useSafeAreaInsets()` y pinta una tabla con los cuatro valores del
+dispositivo actual, y se ha añadido a la pantalla de inicio (`app/index.js`).
+
+**Comprobación:** en web el panel muestra `0 px` en los cuatro lados; en el
+emulador o en un móvil con notch, `top` es mayor que 0 y `bottom` también si el
+sistema usa barra de gestos.
+
+### Paso 6.3 — `KeyboardAvoidingView` y `Platform`
+
+Al pulsar un `TextInput`, el teclado virtual ocupa la mitad inferior de la
+pantalla y tapa los campos y botones que estén debajo.
+
+```jsx
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  TextInput,
+  ScrollView,
+} from 'react-native';
+
+<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+  <ScrollView keyboardShouldPersistTaps="handled">
+    <TextInput returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} />
+  </ScrollView>
+</KeyboardAvoidingView>
+```
+
+* **`behavior="padding"`** añade un relleno inferior igual a la altura del
+  teclado. En Expo las apps Android son *edge-to-edge*, por eso el temario
+  recomienda `padding` en **ambas** plataformas (el clásico `height` en Android
+  queda descartado).
+* **`keyboardVerticalOffset`**: si hay una cabecera nativa visible encima, hay
+  que sumar su altura (`useHeaderHeight()`); si la cabecera propia va dentro
+  del `KeyboardAvoidingView` (es el caso aquí, con `MainLayout`), el offset es
+  0.
+* **`Keyboard.dismiss()`** cierra el teclado a mano (botón «Cerrar teclado» y
+  con la tecla Intro/Done del teclado).
+* **`keyboardShouldPersistTaps="handled"`** en el `ScrollView` permite pulsar
+  un botón con el teclado abierto sin que el primer toque se limite a cerrarlo.
+* **`keyboardDismissMode`** (`Platform.select`): arrastrar para cerrar es
+  `'interactive'` en iOS y `'on-drag'` en el resto.
+* **`Platform.OS`** (`'ios' | 'android' | 'web'`) y **`Platform.select({ ios: …,
+  android: …, default: … })`** adaptan estilos o comportamientos concretos
+  (sombras en iOS, `elevation` en Android, etc.).
+
+Aplicado en este paso:
+
+* `app/index.js`: todo el contenido se envuelve en `KeyboardAvoidingView` con
+  `behavior="padding"`; se muestran `Platform.OS`, un campo «Apunte rápido»
+  con `returnKeyType="done"` y `onSubmitEditing={() => Keyboard.dismiss()}`,
+  un botón «Cerrar teclado» y estilos por plataforma
+  (`ESTILOS_PLATAFORMA = Platform.select({...})`).
+* `src/layouts/MainLayout.js`: el `ScrollView` del cuerpo recibe
+  `keyboardShouldPersistTaps="handled"` y
+  `keyboardDismissMode={Platform.select({ ios: 'interactive', default: 'on-drag' })}`.
+
+**Comprobación:** en el móvil, al tocar el campo el contenido sube y se ve
+completo; el botón «Cerrar teclado» y la tecla Done lo ocultan; en web la etiqueta
+muestra «Plataforma actual: web».
+
+### Paso 6.4 — Ciclo de vida con `AppState`
+
+En el móvil, cambiar de aplicación **no cierra la app**: la congela en segundo
+plano. Para guardar borradores, pausar audio o refrescar datos al volver se usa
+`AppState`:
+
+```js
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
+
+useEffect(() => {
+  const suscripcion = AppState.addEventListener('change', (estado) => {
+    if (estado === 'active') {
+      console.log('El usuario volvió a la app');
+    }
+  });
+
+  return () => suscripcion.remove(); // limpiar el listener al desmontar
+}, []);
+```
+
+* `AppState.currentState` es el estado actual: `'active'` (primer plano),
+  `'background'` (segundo plano) o `'inactive'` (transición, p. ej. al abrir
+  el centro de control en iOS).
+* `addEventListener('change', callback)` devuelve una **suscripción**;
+  hay que llamar a `suscripcion.remove()` en el `return` del `useEffect` para
+  no dejar listeners colgando ni provocar fugas de memoria.
+* Al volver a `'active'` es el momento típico para `refetch()` de Query,
+  `invalidateQueries` o releer AsyncStorage.
+
+Aplicado en este paso:
+
+* `src/customhooks/useAppState.js`: hook que encapsula la suscripción a
+  `AppState` y devuelve el estado actual limpio de listeners.
+* `app/index.js`: muestra «AppState: active» junto a la plataforma.
+* `src/components/RickYMortyList.js`: cuando la app pasa a `'active'` (y antes
+  no lo estaba, usando una ref con el estado anterior) incrementa `recarga`,
+  que forma parte de las dependencias del `useEffect` de carga, de modo que
+  se vuelve a pedir la página actual al regresar a la app. Se muestra
+  «AppState: … · recargas al volver: N».
+
+**Comprobación:** en el móvil, abre la app en `/rickymorty` (recargas: 0),
+cambia a otra aplicación y vuelve: `AppState` pasa por `background`/`inactive`
+y al volver a `active` el contador «recargas al volver» sube a 1 y la lista se
+vuelve a pedir. En web el estado se queda en `active`.
 
 ---
 
