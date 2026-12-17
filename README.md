@@ -227,4 +227,39 @@ repaso»; al activarlo aparece el texto de repaso del temario.
 **Comprobación:** en `/`, tocar el interruptor cambia el texto
 «Modo repaso: activado/desactivado» y muestra u oculta la nota.
 
+### Paso 9.3 — `<ImageBackground>`: imagen de fondo
+
+Equivale a `background-image` de CSS: la imagen ocupa todo el contenedor y el
+contenido se escribe como **hijos**.
+
+```jsx
+import { ImageBackground } from 'react-native';
+
+<ImageBackground
+  source={require('../../assets/icon.png')}
+  style={{ width: '100%', height: 140, borderRadius: 14, overflow: 'hidden' }}
+  imageStyle={{ borderRadius: 14 }}
+  resizeMode="cover"
+>
+  <View style={{ flex: 1, justifyContent: 'flex-end', padding: 14, backgroundColor: 'rgba(15,23,42,0.55)' }}>
+    <Text style={{ color: '#fff', fontWeight: '700' }}>Apuntes de React Native</Text>
+  </View>
+</ImageBackground>
+```
+
+* La imagen necesita **tamaño** (`height`/`width` o `flex: 1`), si no, no se ve.
+* `imageStyle` aplica estilos solo a la imagen (bordes redondeados, opacidad…);
+  `style` es para el contenedor.
+* `source={require('…')}` para imágenes locales del proyecto o
+  `source={{ uri: 'https://…' }}` para remotas.
+* Para superponer texto legible suele ponerse una capa semitransparente
+  encima (la `View` del ejemplo).
+
+Aplicado en este paso: `DemoNativos` añade una tarjeta con
+`<ImageBackground source={require('../../assets/icon.png')}>` y un texto
+superpuesto sobre una capa oscura.
+
+**Comprobación:** en `/` la tarjeta «Apuntes de React Native» muestra el icono
+de la app de fondo con los textos encima.
+
 <!-- siguiente-paso -->

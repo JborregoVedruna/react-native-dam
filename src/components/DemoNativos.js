@@ -7,7 +7,7 @@
  */
 
 import { useState } from 'react';
-import { Button, Switch, View, Text, StyleSheet } from 'react-native';
+import { Button, ImageBackground, Switch, View, Text, StyleSheet } from 'react-native';
 import { colores } from '../theme/colores';
 
 /**
@@ -54,6 +54,24 @@ export default function DemoNativos() {
           Repasa los temas 0 a 9 antes del examen.
         </Text>
       ) : null}
+
+      {/* Paso 4: <ImageBackground> = background-image de CSS. La imagen
+          necesita tamaño (style con height/ancho o flex: 1) y el contenido
+          se escribe como hijos. `imageStyle` estiliza solo la imagen. */}
+      <Text style={styles.etiqueta}>3. ImageBackground</Text>
+      <ImageBackground
+        source={require('../../assets/icon.png')}
+        style={styles.fondo}
+        imageStyle={styles.fondoImagen}
+        resizeMode="cover"
+      >
+        <View style={styles.fondoCapa}>
+          <Text style={styles.fondoTexto}>Apuntes de React Native</Text>
+          <Text style={styles.fondoSubtitulo}>
+            Imagen de fondo con contenido encima
+          </Text>
+        </View>
+      </ImageBackground>
     </View>
   );
 }
@@ -92,5 +110,31 @@ const styles = StyleSheet.create({
   nota: {
     fontSize: 13,
     color: colores.acentoFuerte,
+  },
+  fondo: {
+    width: '100%',
+    height: 140,
+    borderRadius: 14,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+  },
+  fondoImagen: {
+    borderRadius: 14,
+  },
+  fondoCapa: {
+    flex: 1,
+    width: '100%',
+    justifyContent: 'flex-end',
+    padding: 14,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+  },
+  fondoTexto: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  fondoSubtitulo: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.85)',
   },
 });
