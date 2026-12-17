@@ -165,7 +165,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | :--- | :--- | :--- |
 | `tema-0` | Crear el proyecto e instalar dependencias | ✅ en la rama `tema-0` |
 | `tema-1` | Navegación con Expo Router | ✅ en la rama `tema-1` |
-| `tema-2` | Componentes nativos | pendiente |
+| `tema-2` | Componentes nativos | ✅ en la rama `tema-2` |
 | `tema-3` | Estilos y Flexbox | pendiente |
 | `tema-4` | Persistencia local | pendiente |
 | `tema-5` | TanStack Query | pendiente |
@@ -560,5 +560,181 @@ muestra: «Este es el contador con id: …».
 **Comprobación:** en `/`, escribir `7` y pulsar «Ir a /contadorglobal/7»; se
 abre la pantalla del contador global con «id: 7». Al cambiar el id (1 → 2) el
 contador global conserva su valor porque el estado vive en el Provider.
+
+---
+
+## Tema 2: Componentes nativos
+
+### Paso 2.1 — Contenedor `<View>` en lugar de `<div>`
+
+En React Native **no existe HTML**: los componentes de `'react-native'` se
+compilan a vistas nativas reales (`UIView` en iOS, `android.view` en Android).
+El contenedor universal es `<View>`:
+
+* Ya trae `display: 'flex'`, pero en móvil la dirección por defecto es
+  **`flexDirection: 'column'`** (vertical), al revés que en la web (`row`).
+* No hace scroll si el contenido se desborda (para eso está `<ScrollView>`).
+* Como cualquier vista, admite `style` (objeto o array de objetos).
+
+| Web (react-dam) | React Native |
+| :--- | :--- |
+| `<div style={{border: 'solid 1px black'}}>` | `<View style={styles.tarjeta}>` |
+| `<main>`, `<header>`, `<footer>` | `<View>` / `<ScrollView>` con estilos |
+
+Aplicado en este paso: se ha creado `src/components/Tarjeta.js`, un `<View>` con
+borde redondeado, y los tres contadores (`Contador`, `ContadorCustom` y
+`ContadorGlobal`) lo usan en lugar de repetir los estilos de la caja.
+
+```jsx
+// src/components/Tarjeta.js
+export default function Tarjeta({ children, style }) {
+  return <View style={[styles.tarjeta, style]}>{children}</View>;
+}
+```
+
+**Comprobación:** las tres tarjetas de contador se ven igual que antes y el
+código de estilos de la caja solo existe una vez.
+
+### Paso 2.2 — La regla de oro del `<Text>`
+
+**Todo texto debe ir dentro de un `<Text>`.** En la web basta con escribir una
+cadena dentro de un `<div>`; en React Native una cadena suelta dentro de un
+`<View>` lanza un error en tiempo de ejecución («Text strings must be rendered
+within a Text component») y la app se cierra.
+
+* Equivalente a `<p>`, `<span>`, `<h1>`…: `<Text>`.
+* Los textos no heredan estilos del contenedor (ver Tema 3): cada `<Text>` lleva
+  sus propios `fontSize`, `color`, etc.
+* Los números y variables también van dentro de `<Text>`: `<Text>Valor: {count}</Text>`.
+
+No ha hecho falta corregir código: todas las pantallas y componentes del clon
+ya envuelven sus textos en `<Text>`. Sirva como ejemplo `app/contadorglobal/[id].js`:
+
+```jsx
+<Text style={styles.id}>Este es el contador con id: {id}</Text>
+```
+
+**Comprobación:** `npm run build:web` compila sin avisos de texto suelto y la
+app arranca sin errores en Expo Go.
+
+### Paso 2.3 — Entrada de texto con `<TextInput>`
+
+`<TextInput>` es el equivalente nativo a `<input>` (y `<textarea>`). Cambia la
+forma de leer lo que se escribe:
+
+| Web (`react-dam`) | React Native |
+| :--- | :--- |
+| `<input value={v} onChange={(e) => setV(e.target.value)} />` | `<TextInput value={v} onChangeText={setV} />` |
+| `<textarea>` | `<TextInput multiline numberOfLines={4} />` |
+| `type="password"` | `secureTextEntry` |
+| — | `keyboardType="numeric"` / `"email-address"` / `"phone-pad"` |
+| `placeholder` + CSS | `placeholder` + `placeholderTextColor` |
+
+```jsx
+const [nombre, setNombre] = useState('');
+
+<TextInput
+  value={nombre}
+  onChangeText={setNombre}
+  placeholder="Escribe tu nombre"
+  placeholderTextColor={colores.textoSecundario}
+  autoCapitalize="words"
+/>
+<Text>Hola, {nombre}</Text>
+```
+
+Aplicado en `app/index.js` (Home): se ha añadido un `<TextInput>` controlado
+para el nombre y un `<Text>` de saludo que se actualiza al escribir. El
+`accessibilityLabel` describe el campo a los lectores de pantalla.
+
+**Comprobación:** en `/`, escribir en el campo actualiza el saludo «Hola, … 👋»
+y, si se borra, vuelve el texto de ayuda.
+
+### Paso 2.4 — Interacción táctil con `<Pressable>`
+
+`<Pressable>` sustituye a `<button>` y a `onClick`. Todo lo táctil pasa por
+`onPress`, y para el feedback visual se le puede pasar una **función** al
+`style` que recibe `{ pressed }`:
+
+```jsx
+<Pressable
+  onPress={() => confirmar()}
+  style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+  android_ripple={{ color: 'rgba(124, 58, 237, 0.10)' }}
+  hitSlop={8}
+>
+  <Text style={styles.textoBoton}>Confirmar</Text>
+</Pressable>
+```
+
+| Prop | Para qué | Equivalente web |
+| :--- | :--- | :--- |
+| `onPress` | Acción al soltar tras pulsar. | `onClick` |
+| `style={({ pressed }) => [...]}` | Cambia el estilo mientras se mantiene pulsado. | `:active` (CSS) |
+| `android_ripple` | Onda de tinta Material en Android. | — |
+| `hitSlop` | Amplía la zona táctil sin agrandar el botón. | — |
+| `disabled` | Desactiva el botón (y bloquea `onPress`). | `disabled` |
+| `accessibilityRole="button"` | Anuncia el rol a los lectores de pantalla. | `role="button"` |
+
+Ojo: **`<Pressable>` no es un `<button>`**; no tiene texto propio, así que el
+texto va dentro de un `<Text>`. Otra diferencia: en móvil no existe `:hover`,
+por eso el estado pulsado se pinta con `pressed`.
+
+Aplicado en `src/components/Boton.js`, que usan todos los contadores y los
+botones de la app: se ha añadido `android_ripple`, `hitSlop={8}`,
+`accessibilityState={{ disabled }}`, `overflow: 'hidden'` (para que la onda
+respete las esquinas redondeadas) y altura mínima táctil de 44 px. El feedback
+con `pressed` ya lo tenía.
+
+**Comprobación:** al pulsar los botones `+`, `-` y `reset`, el botón cambia de
+color mientras se mantiene pulsado y en Android aparece la onda.
+
+### Paso 2.5 — Listas eficientes: `<ScrollView>`, `<FlatList>` y `<SectionList>`
+
+En la web las listas se hacían con `.map()` dentro de un `<div>`. En React
+Native hay tres componentes según el caso:
+
+| Componente | Cuándo usarlo | Cómo se usa |
+| :--- | :--- | :--- |
+| `<ScrollView>` | Contenido corto o poco dinámico (formularios, ajustes, detalle). | Monta **todos** los hijos a la vez. |
+| `<FlatList>` | Listas largas o dinámicas de elementos del mismo tipo (feed, mensajes, resultados). | **Virtualiza**: solo monta los elementos visibles. `data`, `keyExtractor`, `renderItem`. |
+| `<SectionList>` | Elementos agrupados por categorías (temario por temas, agenda por días, ajustes). | Un `FlatList` con cabeceras: `sections: [{ titulo, data }]`, `renderSectionHeader`. |
+
+Reglas prácticas:
+
+* **No anides** una `FlatList`/`SectionList` dentro de un `ScrollView` en la
+  misma dirección (rompe la virtualización y avisa). Por eso `MainLayout` tiene
+  la prop `scroll={false}` y deja que la lista ocupe el cuerpo.
+* El antiguo `ListView` está obsoleto: se sustituye por `FlatList` y
+  `SectionList`.
+* En `ScrollView` el estilo del contenido va en `contentContainerStyle` (no en
+  `style`, que solo afecta al marco visible).
+
+Aplicado en este paso: `app/index.js` (Home) usa `<SectionList>` agrupando las
+secciones de la app en **Contadores**, **Datos y API** y **Navegación**. El
+saludo y el `TextInput` del paso 2.3 pasan a `ListHeaderComponent`, las
+categorías son cabeceras de sección (`renderSectionHeader`) y cada fila se
+navega con `router.push(item.ruta)`. `MainLayout` recibe `scroll={false}`.
+
+```jsx
+<SectionList
+  sections={SECCIONES}
+  keyExtractor={(item) => item.id}
+  ListHeaderComponent={cabecera}
+  renderSectionHeader={({ section }) => <Text>{section.titulo}</Text>}
+  renderItem={({ item }) => (
+    <Pressable onPress={() => router.push(item.ruta)}>
+      <Text>{item.etiqueta}</Text>
+    </Pressable>
+  )}
+/>
+```
+
+`<FlatList>` ya se venía usando en `src/components/RickYMortyList.js` y
+`<ScrollView>` en `MainLayout` y en la barra de navegación.
+
+**Comprobación:** `npm run build:web` compila sin errores; en `/`, la lista
+muestra las tres cabeceras y al pulsar cada fila abre su pantalla (incluida la
+ruta 404). El saludo del `TextInput` sigue funcionando en la cabecera.
 
 <!-- siguiente-paso -->

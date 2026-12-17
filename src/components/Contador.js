@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Boton from './Boton';
+import Tarjeta from './Tarjeta';
 import { colores } from '../theme/colores';
 
 /**
@@ -27,8 +28,9 @@ export default function Contador({ children, withDec = false, initialValue = 0 }
   // Paso 2: Color del valor según sea par (verde) o impar (rojo).
   const color = count % 2 === 0 ? colores.exito : colores.peligro;
 
+  // Paso 3: `<View>` actúa de contenedor (antes `<div>`) y `<Text>` de texto (antes `<span>`).
   return (
-    <View style={styles.tarjeta}>
+    <Tarjeta>
       {children ? <View style={styles.hijos}>{children}</View> : null}
 
       {withDec ? (
@@ -38,25 +40,11 @@ export default function Contador({ children, withDec = false, initialValue = 0 }
       <Text style={[styles.valor, { color }]}>Valor: {count}</Text>
 
       <Boton etiqueta="+" onPress={() => setCount((valor) => valor + 1)} />
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    maxWidth: 460,
-    paddingVertical: 18,
-    paddingHorizontal: 22,
-    backgroundColor: colores.superficie,
-    borderWidth: 1,
-    borderColor: colores.borde,
-    borderRadius: 18,
-  },
   hijos: {
     width: '100%',
     marginBottom: 6,
