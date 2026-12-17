@@ -14,6 +14,7 @@ import { Link, router, usePathname } from 'expo-router';
 // edge-to-edge).
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colores } from '../theme/colores';
+import { ENLACES_NAVEGACION } from '../data/navegacion';
 
 /**
  * Bordes que protege el layout: arriba (notch / barra de estado) y abajo
@@ -22,20 +23,6 @@ import { colores } from '../theme/colores';
  * @type {Array<'top' | 'right' | 'bottom' | 'left'>}
  */
 const BORDES_SEGUROS = ['top', 'bottom'];
-
-/**
- * Enlaces de la barra de navegación (mismo menú que react-dam).
- *
- * @type {Array<{ href: string, etiqueta: string }>}
- */
-const ENLACES = [
-  { href: '/', etiqueta: 'Inicio' },
-  { href: '/contador', etiqueta: 'Contador' },
-  { href: '/rickymorty', etiqueta: 'Rick y Morty' },
-  { href: '/contadorglobal/1', etiqueta: 'Contador global 1' },
-  { href: '/contadorglobal/2', etiqueta: 'Contador global 2' },
-  { href: '/contadorcustom', etiqueta: 'Contador custom' },
-];
 
 /**
  * Marco común de todas las pantallas: cabecera, cuerpo con scroll y pie.
@@ -84,7 +71,7 @@ export default function MainLayout({ children, titulo, scroll = true }) {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.nav}
         >
-          {ENLACES.map((enlace) => {
+          {ENLACES_NAVEGACION.map((enlace) => {
             const activo =
               rutaActual === enlace.href ||
               (enlace.href !== '/' && rutaActual.startsWith(enlace.href.replace(/\/\d+$/, '')));
