@@ -333,4 +333,42 @@ Android SDK instalado y un dispositivo o emulador.
 `android/app/build/outputs/apk/release/app-release.apk` (tamaño de decenas de
 MB) y `adb install` o el gestor de archivos lo acepta en el móvil.
 
+### Paso 7.5 — Pasar el APK al móvil e instalarlo
+
+**Opción 1 — por USB con el gestor de archivos:**
+
+1. Conecta el móvil por USB y elige **Transferencia de archivos**.
+2. Copia `android/app/build/outputs/apk/release/app-release.apk` a la carpeta
+   `Descargas` (o `Download`) del teléfono.
+3. Ábrelo desde la app **Archivos/Files** del móvil. Android pedirá permitir
+   *Instalar apps desconocidas* para esa app (Archivos): acepta. Si **Play
+   Protect** avisa de que la app no es reconocida, elige *Instalar de todas
+   formas*.
+4. Pulsa *Instalar* y luego *Abrir*.
+
+**Opción 2 — por terminal con `adb`** (depuración USB activada):
+
+```bash
+adb devices
+# List of devices attached
+# XXXXXXXX	device
+
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+```
+
+* `-r` reinstala conservando los datos: sirve para **actualizar** una
+  instalación anterior del mismo `android.package`.
+* Si cambia la **firma** (keystore) de la app, Android rechaza la
+  actualización: hay que desinstalar primero
+  (`adb uninstall com.jborregovedruna.reactnativedam`).
+* Error `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: mismo caso, desinstala o usa
+  `adb uninstall` previo.
+* Una vez instalada, la app se abre desde el cajón de aplicaciones con el
+  icono, nombre y splash propios y **no necesita Expo Go ni el ordenador**.
+
+**Comprobación:** en el móvil aparece la app instalada como una más; ábrela,
+navega por `/contador`, `/rickymorty` (necesita internet para la API) y
+`/contadorglobal/1`. En *Ajustes → Aplicaciones → react-native-dam* se ve el
+`package` `com.jborregovedruna.reactnativedam`.
+
 <!-- siguiente-paso -->
