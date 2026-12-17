@@ -5,12 +5,15 @@
  * `useEffect` + `useState`; en React Native se pinta con `<FlatList>` y los
  * datos se piden con `useQuery` de TanStack Query (Tema 5): caché por
  * `queryKey`, reintentos automáticos y estados `isPending`/`isFetching`/`isError`.
+ * Además, `useAppState` (Tema 6) vuelve a pedir la página actual al regresar a
+ * primer plano.
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import Boton from './Boton';
+import useAppState from '../customhooks/useAppState';
 import { colores } from '../theme/colores';
 
 /**
@@ -41,8 +44,8 @@ async function pedirPersonajes(pagina) {
  * @returns {JSX.Element} Lista virtualizada con controles de paginación.
  */
 export default function RickYMortyList() {
-  // Paso 1: Página visible. Es el único estado local que queda: los datos, la
-  // carga y el error los gestiona TanStack Query.
+  // Paso 1: Página visible. Es el único estado local de navegación: los datos,
+  // la carga y el error los gestiona TanStack Query.
   const [page, setPage] = useState(1);
 
   // Paso 2: `useQuery` lee de la caché identificada por `queryKey`. Cambiar
@@ -61,21 +64,38 @@ export default function RickYMortyList() {
     staleTime: 5 * 60 * 1000, // esta consulta aguanta 5 minutos "fresca"
   });
 
+  // Paso 3: Ciclo de vida (Tema 6). Al volver a primer plano (`active`) desde
+  // otro estado se repite la consulta de la página actual con `refetch()`.
+  const estadoApp = useAppState();
+  const [recarga, setRecarga] = useState(0);
+  const estadoAnterior = useRef(estadoApp);
+
+  useEffect(() => {
+    if (estadoAnterior.current !== 'active' && estadoApp === 'active') {
+      setRecarga((valor) => valor + 1);
+      refetch();
+    }
+    estadoAnterior.current = estadoApp;
+  }, [estadoApp, refetch]);
+
   const items = data?.results ?? [];
   const totalPaginas = data?.info?.pages ?? 1;
 
   return (
     <View style={styles.contenedor}>
       <Text style={styles.titulo}>Lista de elementos</Text>
+      <Text style={styles.estadoApp}>
+        AppState: {estadoApp} · recargas al volver: {recarga}
+      </Text>
 
-      {/* Paso 3: Estados de la consulta. */}
+      {/* Paso 4: Estados de la consulta. */}
       {isPending ? <ActivityIndicator size="large" color={colores.acento} /> : null}
       {isError ? <Text style={styles.error}>{error.message}</Text> : null}
       {isFetching && !isPending ? (
         <Text style={styles.actualizando}>Actualizando…</Text>
       ) : null}
 
-      {/* Paso 4: FlatList en lugar de <ul> + .map() */}
+      {/* Paso 5: FlatList en lugar de <ul> + .map() */}
       <FlatList
         data={items}
         keyExtractor={(item) => String(item.id)}
@@ -128,7 +148,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     color: colores.textoTitulo,
-    marginBottom: 12,
+    marginBottom: 4,
+  },
+  estadoApp: {
+    fontSize: 12,
+    color: colores.textoSecundario,
+    marginBottom: 10,
   },
   lista: {
     width: '100%',

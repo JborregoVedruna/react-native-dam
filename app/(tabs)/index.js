@@ -10,6 +10,9 @@
 
 import { useState } from 'react';
 import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   View,
   Text,
   TextInput,
@@ -20,7 +23,25 @@ import {
 import { Link, router } from 'expo-router';
 import MainLayout from '../../src/layouts/MainLayout';
 import DemoFlexbox from '../../src/components/DemoFlexbox';
+import InfoAreaSegura from '../../src/components/InfoAreaSegura';
+import useAppState from '../../src/customhooks/useAppState';
 import { colores } from '../../src/theme/colores';
+
+/**
+ * Estilos que solo existen en una plataforma (sombra/elevación).
+ *
+ * @type {object}
+ */
+const ESTILOS_PLATAFORMA = Platform.select({
+  android: { elevation: 1 },
+  ios: {
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  default: {},
+});
 
 /**
  * Secciones de la app para el índice de Home.
@@ -61,6 +82,12 @@ export default function Home() {
 
   // Paso 2: Estado con el nombre escrito en el TextInput.
   const [nombre, setNombre] = useState('');
+
+  // Paso 2b: Estado del apunte escrito en el TextInput del Tema 6.
+  const [apunte, setApunte] = useState('');
+
+  // Paso 2c: Estado del ciclo de vida de la app ('active', 'background'...).
+  const estadoApp = useAppState();
 
   // Paso 3: Navegar con parámetros usando la forma objeto de router.push().
   const irAContadorGlobal = () => {
@@ -143,6 +170,39 @@ export default function Home() {
         {nombre.trim() ? `Hola, ${nombre.trim()} 👋` : 'Escribe tu nombre para saludarte'}
       </Text>
 
+      {/* Paso 4b: Platform.OS y AppState (Temas 6.3 y 6.4). */}
+      <Text style={styles.plataforma}>
+        Plataforma actual: {Platform.OS} · AppState: {estadoApp}
+      </Text>
+
+      {/* Paso 4c: Campo de apunte + cierre explícito del teclado (Tema 6). */}
+      <View style={[styles.caja, ESTILOS_PLATAFORMA]}>
+        <Text style={styles.etiquetaCaja}>Apunte rápido (Tema 6):</Text>
+        <TextInput
+          style={styles.inputApunte}
+          value={apunte}
+          onChangeText={setApunte}
+          placeholder="Escribe un apunte..."
+          placeholderTextColor={colores.textoSecundario}
+          returnKeyType="done"
+          onSubmitEditing={() => Keyboard.dismiss()}
+          accessibilityLabel="Apunte"
+        />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => Keyboard.dismiss()}
+          style={({ pressed }) => [styles.botonCerrar, pressed && styles.botonCerrarPulsado]}
+        >
+          <Text style={styles.textoBotonCerrar}>Cerrar teclado</Text>
+        </Pressable>
+        <Text style={styles.vistaPrevia}>
+          {apunte ? `Tu apunte: ${apunte}` : 'Sin apuntes todavía'}
+        </Text>
+      </View>
+
+      {/* Panel con los márgenes seguros reales (Tema 6.2). */}
+      <InfoAreaSegura />
+
       {/* Demo de Flexbox y espaciados (Tema 3) */}
       <DemoFlexbox />
     </View>
@@ -150,35 +210,42 @@ export default function Home() {
 
   // Paso 5: `<SectionList>` virtualiza los elementos y agrupa por categorías.
   // `scroll={false}` en MainLayout evita anidar dos contenedores con scroll.
+  // `KeyboardAvoidingView` evita que el teclado tape los campos (Tema 6).
   return (
-    <MainLayout scroll={false}>
-      <SectionList
-        style={styles.lista}
-        sections={SECCIONES}
-        keyExtractor={(item) => item.id}
-        ListHeaderComponent={cabecera}
-        stickySectionHeadersEnabled={false}
-        renderSectionHeader={({ section }) => (
-          <Text style={styles.tituloSeccion}>{section.titulo}</Text>
-        )}
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.fila, pressed && styles.filaPulsada]}
-            onPress={() => router.push(item.ruta)}
-          >
-            <Text style={styles.etiquetaFila}>{item.etiqueta}</Text>
-            <Text style={styles.flecha}>›</Text>
-          </Pressable>
-        )}
-        ItemSeparatorComponent={() => <View style={styles.separador} />}
-        contentContainerStyle={styles.contenido}
-      />
-    </MainLayout>
+    <KeyboardAvoidingView style={styles.llave} behavior="padding">
+      <MainLayout scroll={false}>
+        <SectionList
+          style={styles.lista}
+          sections={SECCIONES}
+          keyExtractor={(item) => item.id}
+          ListHeaderComponent={cabecera}
+          stickySectionHeadersEnabled={false}
+          keyboardShouldPersistTaps="handled"
+          renderSectionHeader={({ section }) => (
+            <Text style={styles.tituloSeccion}>{section.titulo}</Text>
+          )}
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.fila, pressed && styles.filaPulsada]}
+              onPress={() => router.push(item.ruta)}
+            >
+              <Text style={styles.etiquetaFila}>{item.etiqueta}</Text>
+              <Text style={styles.flecha}>›</Text>
+            </Pressable>
+          )}
+          ItemSeparatorComponent={() => <View style={styles.separador} />}
+          contentContainerStyle={styles.contenido}
+        />
+      </MainLayout>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  llave: {
+    flex: 1,
+  },
   lista: {
     width: '100%',
     maxWidth: 460,
@@ -263,6 +330,58 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colores.acentoFuerte,
     textAlign: 'center',
+  },
+  plataforma: {
+    marginTop: 12,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colores.acentoFuerte,
+  },
+  caja: {
+    width: '100%',
+    marginTop: 18,
+    padding: 16,
+    gap: 10,
+    backgroundColor: colores.superficie,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    borderRadius: 18,
+  },
+  etiquetaCaja: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colores.textoTitulo,
+  },
+  inputApunte: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    fontSize: 15,
+    color: colores.textoTitulo,
+    backgroundColor: colores.superficie2,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    borderRadius: 10,
+  },
+  botonCerrar: {
+    alignSelf: 'flex-start',
+    paddingVertical: 9,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: colores.acentoSuave,
+    borderWidth: 1,
+    borderColor: colores.acento,
+  },
+  botonCerrarPulsado: {
+    opacity: 0.7,
+  },
+  textoBotonCerrar: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colores.acentoFuerte,
+  },
+  vistaPrevia: {
+    fontSize: 14,
+    color: colores.texto,
   },
   tituloSeccion: {
     marginTop: 14,

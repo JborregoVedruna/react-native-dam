@@ -169,7 +169,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-3` | Estilos y Flexbox | ✅ en la rama `tema-3` |
 | `tema-4` | Persistencia local | ✅ en la rama `tema-4` |
 | `tema-5` | TanStack Query | ✅ en la rama `tema-5` |
-| `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
+| `tema-6` | Área segura, teclado y ciclo de vida | ✅ en la rama `tema-6` |
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
@@ -1339,5 +1339,174 @@ documentado para cuando exista una API con escritura.
 
 **Comprobación:** `npm run build:web` termina sin errores; en `/rickymorty` la
 lista carga con caché y `npm ls @tanstack/react-query` muestra la versión.
+
+---
+
+## Tema 6: Área segura, teclado y ciclo de vida
+
+### Paso 6.1 — `SafeAreaView` (área segura)
+
+Los móviles tienen **muesca/notch/Dynamic Island** arriba y **barra de gestos**
+abajo, y Android 15+ dibuja las apps *edge-to-edge* (a pantalla completa detrás
+de las barras del sistema). Sin protección, la cabecera quedaría tapada por el
+reloj o la batería y el pie por la barra de gestos.
+
+* `SafeAreaProvider` se monta **una sola vez** en `app/_layout.js`; mide el
+  área segura real del dispositivo y la reparte por contexto.
+* `SafeAreaView` se importa de **`react-native-safe-area-context`**, no de
+  `react-native` (la versión del core está obsoleta y no contempla el
+  edge-to-edge de Android).
+* `edges={['top', 'bottom']}` elige qué bordes se rellenan automáticamente.
+* `initialWindowMetrics` en el Provider da valores aproximados en el primer
+  render para evitar un parpadeo antes de la medición asíncrona.
+
+```jsx
+// app/_layout.js
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
+
+<SafeAreaProvider initialMetrics={initialWindowMetrics}>
+  {/* navegación */}
+</SafeAreaProvider>
+
+// src/layouts/MainLayout.js
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const BORDES_SEGUROS = ['top', 'bottom'];
+<SafeAreaView style={styles.contenedor} edges={BORDES_SEGUROS}>…</SafeAreaView>
+```
+
+Aplicado en este paso: `app/_layout.js` pasa `initialMetrics={initialWindowMetrics}`
+al `SafeAreaProvider` y `src/layouts/MainLayout.js` extrae los bordes a la
+constante `BORDES_SEGUROS` y recuerda en comentarios el import correcto. Como
+todas las pantallas usan `MainLayout`, todas heredan el área segura.
+
+**Comprobación:** en un móvil con notch o en el emulador, la cabecera («MyApp»)
+queda por debajo de la barra de estado y el pie por encima de la barra de
+gestos; en web no hay ningún cambio visible.
+
+### Paso 6.2 — `useSafeAreaInsets`: los márgenes en números
+
+`SafeAreaView` aplica relleno automático, pero a veces el diseño necesita el
+número exacto (un botón flotante, una cabecera propia, un modal…). Para eso
+está el hook `useSafeAreaInsets()`:
+
+```js
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const insets = useSafeAreaInsets(); // { top, right, bottom, left } en dp/pt
+```
+
+* Devuelve los cuatro márgenes ya medidos por el `SafeAreaProvider` raíz.
+* En web los cuatro valen `0`; en un móvil con notch, `top` suele ser ~44-59 y
+  `bottom` reserva la barra de gestos.
+* Solo funciona dentro de un `SafeAreaProvider`.
+
+Aplicado en este paso: se ha creado `src/components/InfoAreaSegura.js`, que
+lee `useSafeAreaInsets()` y pinta una tabla con los cuatro valores del
+dispositivo actual, y se ha añadido a la pantalla de inicio (`app/index.js`).
+
+**Comprobación:** en web el panel muestra `0 px` en los cuatro lados; en el
+emulador o en un móvil con notch, `top` es mayor que 0 y `bottom` también si el
+sistema usa barra de gestos.
+
+### Paso 6.3 — `KeyboardAvoidingView` y `Platform`
+
+Al pulsar un `TextInput`, el teclado virtual ocupa la mitad inferior de la
+pantalla y tapa los campos y botones que estén debajo.
+
+```jsx
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  TextInput,
+  ScrollView,
+} from 'react-native';
+
+<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+  <ScrollView keyboardShouldPersistTaps="handled">
+    <TextInput returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} />
+  </ScrollView>
+</KeyboardAvoidingView>
+```
+
+* **`behavior="padding"`** añade un relleno inferior igual a la altura del
+  teclado. En Expo las apps Android son *edge-to-edge*, por eso el temario
+  recomienda `padding` en **ambas** plataformas (el clásico `height` en Android
+  queda descartado).
+* **`keyboardVerticalOffset`**: si hay una cabecera nativa visible encima, hay
+  que sumar su altura (`useHeaderHeight()`); si la cabecera propia va dentro
+  del `KeyboardAvoidingView` (es el caso aquí, con `MainLayout`), el offset es
+  0.
+* **`Keyboard.dismiss()`** cierra el teclado a mano (botón «Cerrar teclado» y
+  con la tecla Intro/Done del teclado).
+* **`keyboardShouldPersistTaps="handled"`** en el `ScrollView` permite pulsar
+  un botón con el teclado abierto sin que el primer toque se limite a cerrarlo.
+* **`keyboardDismissMode`** (`Platform.select`): arrastrar para cerrar es
+  `'interactive'` en iOS y `'on-drag'` en el resto.
+* **`Platform.OS`** (`'ios' | 'android' | 'web'`) y **`Platform.select({ ios: …,
+  android: …, default: … })`** adaptan estilos o comportamientos concretos
+  (sombras en iOS, `elevation` en Android, etc.).
+
+Aplicado en este paso:
+
+* `app/index.js`: todo el contenido se envuelve en `KeyboardAvoidingView` con
+  `behavior="padding"`; se muestran `Platform.OS`, un campo «Apunte rápido»
+  con `returnKeyType="done"` y `onSubmitEditing={() => Keyboard.dismiss()}`,
+  un botón «Cerrar teclado» y estilos por plataforma
+  (`ESTILOS_PLATAFORMA = Platform.select({...})`).
+* `src/layouts/MainLayout.js`: el `ScrollView` del cuerpo recibe
+  `keyboardShouldPersistTaps="handled"` y
+  `keyboardDismissMode={Platform.select({ ios: 'interactive', default: 'on-drag' })}`.
+
+**Comprobación:** en el móvil, al tocar el campo el contenido sube y se ve
+completo; el botón «Cerrar teclado» y la tecla Done lo ocultan; en web la etiqueta
+muestra «Plataforma actual: web».
+
+### Paso 6.4 — Ciclo de vida con `AppState`
+
+En el móvil, cambiar de aplicación **no cierra la app**: la congela en segundo
+plano. Para guardar borradores, pausar audio o refrescar datos al volver se usa
+`AppState`:
+
+```js
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
+
+useEffect(() => {
+  const suscripcion = AppState.addEventListener('change', (estado) => {
+    if (estado === 'active') {
+      console.log('El usuario volvió a la app');
+    }
+  });
+
+  return () => suscripcion.remove(); // limpiar el listener al desmontar
+}, []);
+```
+
+* `AppState.currentState` es el estado actual: `'active'` (primer plano),
+  `'background'` (segundo plano) o `'inactive'` (transición, p. ej. al abrir
+  el centro de control en iOS).
+* `addEventListener('change', callback)` devuelve una **suscripción**;
+  hay que llamar a `suscripcion.remove()` en el `return` del `useEffect` para
+  no dejar listeners colgando ni provocar fugas de memoria.
+* Al volver a `'active'` es el momento típico para `refetch()` de Query,
+  `invalidateQueries` o releer AsyncStorage.
+
+Aplicado en este paso:
+
+* `src/customhooks/useAppState.js`: hook que encapsula la suscripción a
+  `AppState` y devuelve el estado actual limpio de listeners.
+* `app/index.js`: muestra «AppState: active» junto a la plataforma.
+* `src/components/RickYMortyList.js`: cuando la app pasa a `'active'` (y antes
+  no lo estaba, usando una ref con el estado anterior) incrementa `recarga`,
+  que forma parte de las dependencias del `useEffect` de carga, de modo que
+  se vuelve a pedir la página actual al regresar a la app. Se muestra
+  «AppState: … · recargas al volver: N».
+
+**Comprobación:** en el móvil, abre la app en `/rickymorty` (recargas: 0),
+cambia a otra aplicación y vuelve: `AppState` pasa por `background`/`inactive`
+y al volver a `active` el contador «recargas al volver» sube a 1 y la lista se
+vuelve a pedir. En web el estado se queda en `active`.
 
 <!-- siguiente-paso -->

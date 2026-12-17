@@ -10,7 +10,10 @@
 
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  initialWindowMetrics,
+} from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CountProvider } from '../src/context/CountContext/CountProvider';
 import { colores } from '../src/theme/colores';
@@ -41,7 +44,9 @@ const clienteConsultas = new QueryClient({
 export default function RootLayout() {
   return (
     // Paso 1: SafeAreaProvider da los márgenes seguros del dispositivo a toda la app.
-    <SafeAreaProvider>
+    // `initialMetrics` evita un parpadeo en el primer render (esquinas sin recortar)
+    // mientras se miden de forma asíncrona las áreas seguras reales.
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       {/* Paso 2: QueryClientProvider comparte la caché de peticiones con todas las pantallas. */}
       <QueryClientProvider client={clienteConsultas}>
         {/* Paso 3: CountProvider comparte el contador global con todas las pantallas. */}
