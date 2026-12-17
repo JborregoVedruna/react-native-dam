@@ -164,7 +164,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | Rama | Tema | Puntos |
 | :--- | :--- | :--- |
 | `tema-0` | Crear el proyecto e instalar dependencias | ✅ en la rama `tema-0` |
-| `tema-1` | Navegación con Expo Router | pendiente |
+| `tema-1` | Navegación con Expo Router | ✅ en la rama `tema-1` |
 | `tema-2` | Componentes nativos | pendiente |
 | `tema-3` | Estilos y Flexbox | pendiente |
 | `tema-4` | Persistencia local | pendiente |
@@ -357,5 +357,208 @@ Solo hace falta si no tienes un teléfono Android a mano:
 
 **Comprobación:** `adb devices` lista el emulador (`emulator-5554 device`) y la
 app se abre en él.
+
+---
+
+## Tema 1: Navegación con Expo Router
+
+### Paso 1.1 — Enrutamiento basado en archivos (`app/`)
+
+En Expo Router no hay una tabla de rutas: **cada archivo dentro de `app/` es
+una URL**.
+
+| Archivo | URL |
+| :--- | :--- |
+| `app/index.js` | `/` |
+| `app/contador/index.js` | `/contador` |
+| `app/contadorcustom.js` | `/contadorcustom` |
+| `app/contadorglobal/[id].js` | `/contadorglobal/1`, `/contadorglobal/2`… |
+| `app/rickymorty.js` | `/rickymorty` |
+| `app/+not-found.js` | cualquier URL desconocida (404) |
+
+* Un archivo `index.js` dentro de una carpeta responde a la URL de la carpeta:
+  `app/contador/index.js` → `/contador`.
+* Los segmentos dinámicos van entre corchetes: `app/contadorglobal/[id].js`
+  responde a `/contadorglobal/:id` y el valor se lee con `useLocalSearchParams()`.
+* `+not-found.js` es el comodín: equivale al `path: '*'` de react-dam.
+* Los archivos fuera de `app/` (todo `src/`) no crean rutas.
+
+Aplicado en este paso: `app/contador.js` se ha movido con `git mv` a
+`app/contador/index.js` (la URL `/contador` no cambia). Así la carpeta
+`contador/` queda preparada para colgarle subrutas, por ejemplo
+`app/contador/detalle.js` → `/contador/detalle`.
+
+**Comprobación:** `npm run build:web` muestra la ruta `/contador` igual que
+antes y `/contador` sigue cargando la pantalla del contador.
+
+### Paso 1.2 — Configuración global en `_layout.js`
+
+`app/_layout.js` **no es una pantalla ni tiene URL propia**: es el envoltorio
+que se renderiza alrededor de todas las rutas. Aquí se declara el `<Stack>` que
+apila las pantallas (con su animación de entrada/salida y su botón «Atrás») y
+se montan los proveedores globales:
+
+* `SafeAreaProvider` (márgenes seguros del dispositivo).
+* `CountProvider` (contexto del contador global).
+* `<StatusBar />` de `expo-status-bar`.
+
+```jsx
+<Stack
+  screenOptions={{
+    headerShown: false,                         // cada pantalla pinta su MainLayout
+    contentStyle: { backgroundColor: colores.fondo },
+  }}
+>
+  <Stack.Screen name="index" options={{ title: 'Inicio' }} />
+  <Stack.Screen name="contador/index" options={{ title: 'Contador' }} />
+  <Stack.Screen name="contadorcustom" options={{ title: 'Contador custom' }} />
+  <Stack.Screen name="contadorglobal/[id]" options={{ title: 'Contador global' }} />
+  <Stack.Screen name="rickymorty" options={{ title: 'Rick y Morty' }} />
+  <Stack.Screen name="+not-found" options={{ title: 'Página no encontrada' }} />
+</Stack>
+```
+
+`name` es el nombre del archivo dentro de `app/` sin la extensión (y las
+subcarpetas con `/`). `options.title` se usa en la cabecera nativa y en el
+título de la página web; aquí la cabecera nativa está oculta (`headerShown:
+false`) porque `MainLayout` dibuja la suya propia, pero los títulos quedan
+registrados.
+
+> ⚠️ Cuando la documentación habla de un *navigator* («navegador»), **no se
+> refiere al navegador web** sino al componente que gestiona la navegación: el
+> `Stack`, las `Tabs` o el `Drawer`.
+
+**Comprobación:** `npm run build:web` sigue sacando las 7 rutas y el HTML de
+`/` mantiene el título de la pestaña.
+
+### Paso 1.3 — Stack, Tabs y Drawer: tres formas de navegar
+
+Expo Router no tiene una única forma de navegar: se monta un **layout** (un
+*navigator*) y ese layout decide cómo se presentan las pantallas.
+
+| Layout | Aspecto en pantalla | Cuándo usarlo |
+| :--- | :--- | :--- |
+| **Stack** | Pila: una pantalla encima de otra, con cabecera, botón «Atrás» y animación al entrar y salir. | Flujo lista → detalle y pantallas que se abren sobre la anterior. Es el de `app/_layout.js`. |
+| **Tabs** | Barra fija (normalmente abajo) con secciones hermanas; cada pestaña mantiene su historial. | Secciones de primer nivel que se cambian todo el rato: Inicio, Contador, Custom, Rick y Morty. |
+| **Drawer** | Panel lateral deslizante que se abre con un gesto o con el botón de la cabecera. | Muchas secciones o menú de hamburguesa. |
+
+Lo habitual es **combinarlos**: el `Stack` raíz contiene una pantalla `(tabs)` y
+dentro de la carpeta `(tabs)` va otro `_layout.js` con las pestañas. Es lo que
+se ha aplicado en este paso:
+
+```text
+app/
+├── _layout.js                 # Stack raíz + proveedores
+├── (tabs)/                    # Grupo: los paréntesis NO añaden nada a la URL
+│   ├── _layout.js             # <Tabs> con las 4 pestañas
+│   ├── index.js               # "/"            (pestaña Inicio)
+│   ├── contador/index.js      # "/contador"    (pestaña Contador)
+│   ├── contadorcustom.js      # "/contadorcustom"
+│   └── rickymorty.js          # "/rickymorty"
+├── contadorglobal/[id].js     # "/contadorglobal/1" (se apila sobre las pestañas)
+└── +not-found.js              # 404
+```
+
+```jsx
+// app/(tabs)/_layout.js
+import { Tabs } from 'expo-router';
+
+export default function TabsLayout() {
+  return (
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colores.acentoFuerte }}>
+      <Tabs.Screen name="index" options={{ title: 'Inicio' }} />
+      <Tabs.Screen name="contador/index" options={{ title: 'Contador' }} />
+      <Tabs.Screen name="contadorcustom" options={{ title: 'Custom' }} />
+      <Tabs.Screen name="rickymorty" options={{ title: 'Rick y Morty' }} />
+    </Tabs>
+  );
+}
+```
+
+Se movieron las cuatro pantallas con `git mv` (la URL no cambia) y en
+`app/_layout.js` el `Stack` ahora solo declara `(tabs)`, `contadorglobal/[id]` y
+`+not-found`.
+
+**Drawer (no implementado).** Se importa de `expo-router/drawer` y sustituiría
+al `Stack` raíz:
+
+```jsx
+import { Drawer } from 'expo-router/drawer';
+
+<Drawer>
+  <Drawer.Screen name="(tabs)" options={{ title: 'Inicio' }} />
+  <Drawer.Screen name="contadorglobal/[id]" options={{ title: 'Contador global' }} />
+</Drawer>
+```
+
+No se ha aplicado porque añade complejidad sin aportar nada a este clon, y la
+app ya tiene su menú en `MainLayout`; además el Drawer necesita
+`react-native-reanimated`, `react-native-worklets` y `react-native-gesture-handler`
+(se usan en la rama `tema-9`).
+
+**Comprobación:** `npm run build:web` termina sin errores y las URLs `/`,
+`/contador`, `/contadorcustom` y `/rickymorty` siguen siendo las mismas.
+
+### Paso 1.4 — Navegación imperativa y declarativa
+
+Hay dos formas de moverse entre pantallas:
+
+* **Imperativa (desde código):** `router.push('/ruta')` navega a una ruta,
+  `router.back()` vuelve a la anterior, `router.replace('/ruta')` sustituye la
+  actual y `router.push({ pathname, params })` envía parámetros.
+* **Declarativa (con componentes):** `<Link href="/ruta">` es un enlace; con
+  `asChild` aplica su comportamiento al hijo (`<Pressable>`, `<Text>`…).
+
+```jsx
+import { router, Link } from 'expo-router';
+
+// Imperativa: dentro de un onPress
+<Pressable onPress={() => router.push('/contador')}>
+  <Text>Ir al contador</Text>
+</Pressable>
+<Pressable onPress={() => router.back()}>
+  <Text>Volver</Text>
+</Pressable>
+
+// Declarativa
+<Link href="/rickymorty" asChild>
+  <Pressable><Text>Ir a Rick y Morty</Text></Pressable>
+</Link>
+```
+
+Aplicado en `app/(tabs)/index.js` (Home): se han añadido tres botones, dos que
+usan `router.push()` y `router.back()` y un tercero con `<Link asChild>`.
+El menú de `MainLayout` ya usaba `<Link>` para todas sus entradas.
+
+**Comprobación:** desde `/`, pulsar «Ir al contador» lleva a `/contador`;
+«Volver a la pantalla anterior» regresa a `/`; «Ir a Rick y Morty» abre
+`/rickymorty`.
+
+### Paso 1.5 — Parámetros de ruta (`useLocalSearchParams`)
+
+Para enviar datos a otra pantalla se pasan como parámetros de ruta y la
+pantalla de destino los lee con `useLocalSearchParams()` (siempre llegan como
+`string`, o array de `string` si el parámetro se repite):
+
+```jsx
+// Pantalla que navega: "/contadorglobal/2"
+router.push({ pathname: '/contadorglobal/[id]', params: { id: '2' } });
+// Equivale a: router.push('/contadorglobal/2')
+
+// Pantalla de destino: app/contadorglobal/[id].js
+import { useLocalSearchParams } from 'expo-router';
+const { id } = useLocalSearchParams();   // "2"
+```
+
+Aplicado en `app/(tabs)/index.js` (Home): se ha añadido un `TextInput` para
+escribir el id y un botón que ejecuta
+`router.push({ pathname: '/contadorglobal/[id]', params: { id } })`.
+La pantalla `app/contadorglobal/[id].js` ya leía el parámetro con
+`useLocalSearchParams()` (el equivalente a `useParams()` de react-dam) y lo
+muestra: «Este es el contador con id: …».
+
+**Comprobación:** en `/`, escribir `7` y pulsar «Ir a /contadorglobal/7»; se
+abre la pantalla del contador global con «id: 7». Al cambiar el id (1 → 2) el
+contador global conserva su valor porque el estado vive en el Provider.
 
 <!-- siguiente-paso -->
