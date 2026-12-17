@@ -232,4 +232,51 @@ de partida que se sustituirá en los pasos 5.2 y 5.3.
 **Comprobación:** abre `/rickymorty`, cambia de página y observa que sin caché
 cada vuelta a la pantalla empieza con el indicador de carga.
 
+### Paso 5.2 — `QueryClient` y `QueryClientProvider` en la raíz
+
+```bash
+npx expo install @tanstack/react-query
+```
+
+Igual que la app se envuelve con `CountProvider`, para usar TanStack Query hay
+que envolver **todo el árbol** (la navegación incluida) con
+`QueryClientProvider` y pasarle un `QueryClient`.
+
+```jsx
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+// Fuera del componente: se crea una sola vez para toda la vida de la app.
+const clienteConsultas = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,                    // reintentos automáticos si falla la red
+      staleTime: 60 * 1000,        // 1 minuto de datos "frescos" en caché
+      refetchOnWindowFocus: false, // no recargar al volver a la pestaña (web)
+    },
+  },
+});
+
+<QueryClientProvider client={clienteConsultas}>
+  <CountProvider>
+    <Stack ... />
+  </CountProvider>
+</QueryClientProvider>
+```
+
+Puntos clave:
+
+* **`new QueryClient(...)` nunca dentro del componente**: si se creara en cada
+  render, la caché se reiniciaría constantemente y no serviría de nada.
+* `QueryClientProvider` se monta en `app/_layout.js` para que las pantallas y
+  el Stack compartan la misma caché.
+* Los `defaultOptions` fijan valores para todas las consultas; cada `useQuery`
+  puede sobrescribirlos.
+
+Aplicado en este paso: instalada la librería y configurado
+`app/_layout.js` con el `clienteConsultas` a nivel de módulo y el
+`QueryClientProvider` envolviendo a `CountProvider` y al `Stack`.
+
+**Comprobación:** `npm run build:web` y `npm ls @tanstack/react-query`
+terminan sin errores.
+
 <!-- siguiente-paso -->
