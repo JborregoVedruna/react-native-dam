@@ -6,6 +6,7 @@
 
 import { Text, StyleSheet } from 'react-native';
 import MainLayout from '../src/layouts/MainLayout';
+import DemoNativos from '../src/components/DemoNativos';
 import { colores } from '../src/theme/colores';
 
 /**
@@ -20,6 +21,7 @@ export default function Home() {
       <Text style={styles.texto}>
         Clon de react-dam hecho con React Native y Expo Router.
       </Text>
+      <DemoNativos />
     </MainLayout>
   );
 }

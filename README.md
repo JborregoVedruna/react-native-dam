@@ -172,6 +172,35 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
-| `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+| `tema-9` | Componentes extra, animaciones y gestos | ✅ en la rama `tema-9` |
+
+---
+
+## Tema 9: Componentes extra, animaciones y gestos
+
+### Paso 9.1 — `<Button>`: el botón prefabricado
+
+React Native trae un botón listo para usar que se dibuja con el estilo nativo
+de cada plataforma:
+
+```jsx
+import { Button } from 'react-native';
+
+<Button title="Aceptar" color={colores.acento} onPress={aceptar} disabled={false} />
+```
+
+* Solo acepta **`title`**, **`onPress`**, **`color`** y **`disabled`**: no
+  admite `style`, ni iconos, ni bordes redondeados propios.
+* Por eso, para cualquier diseño personalizado se usa **`<Pressable>`** (como
+  el componente `Boton` de este proyecto); `<Button>` sirve para prototipos
+  rápidos o para el botón «Aceptar» de un `Alert`/`Modal`.
+
+Aplicado en este paso: se ha creado `src/components/DemoNativos.js`, un panel
+de ejemplos para el Tema 9 que se muestra en la pantalla de inicio
+(`app/index.js`). Su primer bloque usa `<Button title="Aceptar">` y cuenta las
+pulsaciones.
+
+**Comprobación:** `npm run build:web` compila y en `/` el botón «Aceptar» del
+panel suma 1 al contador «Pulsaciones» cada vez que se pulsa.
 
 <!-- siguiente-paso -->
