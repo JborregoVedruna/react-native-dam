@@ -5,10 +5,9 @@
  * pantallas distintas comparten el mismo valor porque lo guarda el Provider.
  */
 
-import { useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Boton from './Boton';
-import { CountContext } from '../context/CountContext/CountContext';
+import useCount from '../customhooks/useCount';
 import { colores } from '../theme/colores';
 
 /**
@@ -17,8 +16,9 @@ import { colores } from '../theme/colores';
  * @returns {JSX.Element} Tarjeta del contador global.
  */
 export default function ContadorGlobal() {
-  // Paso 1: Leer el valor y el setter que publica el Provider en la raíz.
-  const { count, setCount } = useContext(CountContext);
+  // Paso 1: `useCount` encapsula `useContext(CountContext)` y avisa si se usa
+  // fuera del Provider.
+  const { count, setCount } = useCount();
 
   return (
     <View style={styles.tarjeta}>

@@ -6,5 +6,6 @@
 
 import { createContext } from 'react';
 
-// Paso 1: Crear el contexto (sin valor por defecto: lo aporta el Provider).
-export const CountContext = createContext();
+// Paso 1: Crear el contexto. El valor por defecto es `null` para poder
+// detectar con el hook `useCount` si alguien lo usa fuera del Provider.
+export const CountContext = createContext(null);

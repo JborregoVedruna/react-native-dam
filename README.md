@@ -296,4 +296,46 @@ existe.
 **Comprobación:** no hay cambios de código; la tabla resume el criterio que se
 aplica en el paso 4.5.
 
+### Paso 4.4 — Estado global con `useContext` (sin librerías externas)
+
+Para compartir un dato entre pantallas alejadas del árbol no hace falta
+Redux ni Zustand: `createContext` + un Provider + un hook personalizado
+resuelven el caso.
+
+1. **Crear el contexto** (`src/context/CountContext/CountContext.js`):
+   `export const CountContext = createContext(null);`
+2. **Montar el Provider** en la raíz (`app/_layout.js`) con el estado que se
+   comparte: `<CountProvider>` guarda `{ count, setCount }` con `useState` y
+   lo publica en `value`.
+3. **Leerlo** con `useContext(CountContext)`.
+4. **Encapsular el acceso en un hook** (`useCount`): menos imports repetidos y
+   un error claro si un componente se usa fuera del Provider.
+
+```js
+// src/customhooks/useCount.js
+import { useContext } from 'react';
+import { CountContext } from '../context/CountContext/CountContext';
+
+export default function useCount() {
+  const contexto = useContext(CountContext);
+  if (!contexto) {
+    throw new Error('useCount debe usarse dentro de <CountProvider>');
+  }
+  return contexto;
+}
+```
+
+Como el estado vive en memoria, cambiar `count` actualiza **todas** las
+pantallas que lo leen a la vez (por eso `/contadorglobal/1` y
+`/contadorglobal/2` muestran el mismo valor). La persistencia en disco es un
+complemento en paralelo, no sustituye al estado de React.
+
+Aplicado en este paso: se ha creado `src/customhooks/useCount.js`,
+`CountContext` pasa a tener `null` como valor por defecto (para poder detectar
+el uso fuera del Provider) y `ContadorGlobal` ya no importa `useContext` ni
+`CountContext`: usa `useCount()`.
+
+**Comprobación:** cambiar el valor en `/contadorglobal/1` y navegar a
+`/contadorglobal/2` sigue mostrando el mismo número; `npm run build:web` pasa.
+
 <!-- siguiente-paso -->
