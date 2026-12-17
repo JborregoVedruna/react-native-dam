@@ -262,4 +262,32 @@ superpuesto sobre una capa oscura.
 **Comprobación:** en `/` la tarjeta «Apuntes de React Native» muestra el icono
 de la app de fondo con los textos encima.
 
+### Paso 9.4 — `<ActivityIndicator>`: rueda de carga
+
+El *spinner* nativo. Se muestra **condicionalmente** con un estado (mientras
+dura una petición, una comprobación, etc.):
+
+```jsx
+import { ActivityIndicator } from 'react-native';
+
+{comprobando ? (
+  <ActivityIndicator animating={comprobando} size="large" color={colores.acento} />
+) : null}
+```
+
+* `size`: `'small'` (por defecto) o `'large'`.
+* `color`: color de la rueda.
+* `animating`: con `false` se congela (por defecto `true`).
+* Ya se usaba en `RickYMortyList` mientras carga la API; en web y en móvil se
+  ve igual.
+
+Aplicado en este paso: `DemoNativos` añade el botón «Simular carga de 1,4 s»:
+al pulsarlo se activa `comprobando`, se muestra el `ActivityIndicator` con
+texto «Comprobando conexión…» y un temporizador (limpiado en el `return` del
+`useEffect`) lo apaga a los 1,4 segundos.
+
+**Comprobación:** en `/`, pulsar «Simular carga de 1,4 s» muestra la rueda
+girando durante algo más de un segundo y después vuelve a «Sin carga en
+curso».
+
 <!-- siguiente-paso -->

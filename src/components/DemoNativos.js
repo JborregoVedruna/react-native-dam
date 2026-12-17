@@ -6,8 +6,17 @@
  * <RefreshControl>, animaciones con Reanimated y gestos con Gesture Handler.
  */
 
-import { useState } from 'react';
-import { Button, ImageBackground, Switch, View, Text, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Button,
+  ImageBackground,
+  Pressable,
+  Switch,
+  View,
+  Text,
+  StyleSheet,
+} from 'react-native';
 import { colores } from '../theme/colores';
 
 /**
@@ -21,6 +30,16 @@ export default function DemoNativos() {
 
   // Paso 2: Estado controlado del <Switch> (interruptor booleano).
   const [modoRepaso, setModoRepaso] = useState(false);
+
+  // Paso 3: Estado de la "petición" simulada para el <ActivityIndicator>.
+  const [comprobando, setComprobando] = useState(false);
+
+  // Al activar `comprobando`, un temporizador lo apaga a los 1,4 s.
+  useEffect(() => {
+    if (!comprobando) return undefined;
+    const temporizador = setTimeout(() => setComprobando(false), 1400);
+    return () => clearTimeout(temporizador);
+  }, [comprobando]);
 
   return (
     <View style={styles.panel}>
@@ -72,6 +91,30 @@ export default function DemoNativos() {
           </Text>
         </View>
       </ImageBackground>
+
+      {/* Paso 5: <ActivityIndicator> es la rueda de carga nativa. Se muestra
+          condicionalmente con un estado; `animating` permite pausarla. */}
+      <Text style={styles.etiqueta}>4. ActivityIndicator</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setComprobando(true)}
+        disabled={comprobando}
+        style={({ pressed }) => [
+          styles.botonDemo,
+          pressed && styles.botonPulsado,
+          comprobando && styles.botonDeshabilitado,
+        ]}
+      >
+        <Text style={styles.textoBotonDemo}>Simular carga de 1,4 s</Text>
+      </Pressable>
+      {comprobando ? (
+        <View style={styles.filaIndicador}>
+          <ActivityIndicator animating={comprobando} size="large" color={colores.acento} />
+          <Text style={styles.resultado}>Comprobando conexión…</Text>
+        </View>
+      ) : (
+        <Text style={styles.resultado}>Sin carga en curso</Text>
+      )}
     </View>
   );
 }
@@ -136,5 +179,30 @@ const styles = StyleSheet.create({
   fondoSubtitulo: {
     fontSize: 12,
     color: 'rgba(255, 255, 255, 0.85)',
+  },
+  botonDemo: {
+    alignSelf: 'flex-start',
+    paddingVertical: 9,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: colores.acentoSuave,
+    borderWidth: 1,
+    borderColor: colores.acento,
+  },
+  botonPulsado: {
+    opacity: 0.7,
+  },
+  botonDeshabilitado: {
+    opacity: 0.4,
+  },
+  textoBotonDemo: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colores.acentoFuerte,
+  },
+  filaIndicador: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
 });
