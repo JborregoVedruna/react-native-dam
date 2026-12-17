@@ -243,4 +243,58 @@ dispositivo actual, y se ha añadido a la pantalla de inicio (`app/index.js`).
 emulador o en un móvil con notch, `top` es mayor que 0 y `bottom` también si el
 sistema usa barra de gestos.
 
+### Paso 6.3 — `KeyboardAvoidingView` y `Platform`
+
+Al pulsar un `TextInput`, el teclado virtual ocupa la mitad inferior de la
+pantalla y tapa los campos y botones que estén debajo.
+
+```jsx
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  TextInput,
+  ScrollView,
+} from 'react-native';
+
+<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+  <ScrollView keyboardShouldPersistTaps="handled">
+    <TextInput returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} />
+  </ScrollView>
+</KeyboardAvoidingView>
+```
+
+* **`behavior="padding"`** añade un relleno inferior igual a la altura del
+  teclado. En Expo las apps Android son *edge-to-edge*, por eso el temario
+  recomienda `padding` en **ambas** plataformas (el clásico `height` en Android
+  queda descartado).
+* **`keyboardVerticalOffset`**: si hay una cabecera nativa visible encima, hay
+  que sumar su altura (`useHeaderHeight()`); si la cabecera propia va dentro
+  del `KeyboardAvoidingView` (es el caso aquí, con `MainLayout`), el offset es
+  0.
+* **`Keyboard.dismiss()`** cierra el teclado a mano (botón «Cerrar teclado» y
+  con la tecla Intro/Done del teclado).
+* **`keyboardShouldPersistTaps="handled"`** en el `ScrollView` permite pulsar
+  un botón con el teclado abierto sin que el primer toque se limite a cerrarlo.
+* **`keyboardDismissMode`** (`Platform.select`): arrastrar para cerrar es
+  `'interactive'` en iOS y `'on-drag'` en el resto.
+* **`Platform.OS`** (`'ios' | 'android' | 'web'`) y **`Platform.select({ ios: …,
+  android: …, default: … })`** adaptan estilos o comportamientos concretos
+  (sombras en iOS, `elevation` en Android, etc.).
+
+Aplicado en este paso:
+
+* `app/index.js`: todo el contenido se envuelve en `KeyboardAvoidingView` con
+  `behavior="padding"`; se muestran `Platform.OS`, un campo «Apunte rápido»
+  con `returnKeyType="done"` y `onSubmitEditing={() => Keyboard.dismiss()}`,
+  un botón «Cerrar teclado» y estilos por plataforma
+  (`ESTILOS_PLATAFORMA = Platform.select({...})`).
+* `src/layouts/MainLayout.js`: el `ScrollView` del cuerpo recibe
+  `keyboardShouldPersistTaps="handled"` y
+  `keyboardDismissMode={Platform.select({ ios: 'interactive', default: 'on-drag' })}`.
+
+**Comprobación:** en el móvil, al tocar el campo el contenido sube y se ve
+completo; el botón «Cerrar teclado» y la tecla Done lo ocultan; en web la etiqueta
+muestra «Plataforma actual: web».
+
 <!-- siguiente-paso -->
