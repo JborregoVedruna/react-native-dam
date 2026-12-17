@@ -396,4 +396,55 @@ Aplicado en este paso:
 color de acento durante 1,2 s y luego aparece «Última actualización: …». En web
 el botón «Actualizar» hace lo mismo.
 
+### Paso 9.8 — Animaciones con `react-native-reanimated`
+
+Reanimated ejecuta las animaciones en el **hilo nativo** (no en el de
+JavaScript), así siguen fluidas a 60/120 FPS aunque el JS esté ocupado. Se
+instala junto a `react-native-worklets` (el motor de funciones que cruzan al
+hilo nativo):
+
+```bash
+npx expo install react-native-reanimated react-native-worklets
+```
+
+Conceptos:
+
+* **`useSharedValue(valorInicial)`** crea un valor compartido que la UI puede
+  leer sin re-renderizar el componente (`valor.value`).
+* **`useAnimatedStyle(() => ({ … }))`** define un estilo que se recalcula en el
+  hilo nativo cuando cambian los shared values que lee.
+* **`withTiming(valor, { duration })`**, **`withSpring(valor, { damping, stiffness })`**
+  y **`withSequence(a, b)`** describen animaciones. Se asignan a `.value`.
+* Se anima usando **`Animated.Text` / `Animated.View`** (importados de
+  `react-native-reanimated`), no `<Text>`/`<View>` normales.
+* En Expo moderno `babel-preset-expo` ya configura el plugin de worklets; no
+  hace falta `babel.config.js` propio.
+
+```jsx
+import Animated, {
+  useSharedValue, useAnimatedStyle, withSequence, withTiming, withSpring,
+} from 'react-native-reanimated';
+
+const escala = useSharedValue(1);
+const estilo = useAnimatedStyle(() => ({ transform: [{ scale: escala.value }] }));
+
+useEffect(() => {
+  escala.value = withSequence(
+    withTiming(1.25, { duration: 120 }),
+    withSpring(1, { damping: 10, stiffness: 180 }),
+  );
+}, [count]);
+
+<Animated.Text style={[styles.valor, estilo]}>Valor: {count}</Animated.Text>
+```
+
+Aplicado en este paso: instaladas `react-native-reanimated` y
+`react-native-worklets` y animado el número de `src/components/Contador.js`
+(usado en `/contador` y `/contadorcustom`): en cada cambio de valor el número
+hace un rebote (escala 1,25 y sube 8 px con `withTiming` y vuelve con
+`withSpring`); se salta el montaje inicial con una ref.
+
+**Comprobación:** en `/contador`, pulsar `+` o `-` hace rebotar el número;
+`npm run build:web` compila con Reanimated (el número también anima en web).
+
 <!-- siguiente-paso -->
