@@ -163,7 +163,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 
 | Rama | Tema | Puntos |
 | :--- | :--- | :--- |
-| `tema-0` | Crear el proyecto e instalar dependencias | pendiente |
+| `tema-0` | Crear el proyecto e instalar dependencias | ✅ en la rama `tema-0` |
 | `tema-1` | Navegación con Expo Router | ✅ en la rama `tema-1` |
 | `tema-2` | Componentes nativos | pendiente |
 | `tema-3` | Estilos y Flexbox | pendiente |
@@ -173,6 +173,190 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 0: Crear el proyecto e instalar dependencias
+
+### Paso 0.1 — Requisitos previos
+
+Antes de escribir código hay que preparar el entorno:
+
+* **Node.js LTS** (22 o superior: es lo que exige Expo SDK 58). Incluye `npm` y `npx`.
+* **Git** para clonar el repositorio.
+* **Un editor**: VS Code con las extensiones *Expo Tools* y *React Native Tools*.
+* **Expo Go** en el móvil (App Store o Google Play) para probar la app escaneando un QR. No es una extensión del editor: es la app del teléfono.
+* **Emuladores**: solo si quieres probar sin teléfono físico (se explica en el paso OPTIONAL final del tema).
+
+```bash
+node -v        # debe ser v22 o superior
+npm -v
+git --version
+```
+
+Aplicado en este proyecto:
+
+* `.nvmrc` fija la versión de Node (`22`) para quien use `nvm`.
+* `package.json` añade `"engines": { "node": ">=22" }`.
+
+**Comprobación:** `node -v` muestra una versión 22 o superior.
+
+### Paso 0.2 — Crear el proyecto con `create-expo-app` y elegir plantilla
+
+`npx` descarga y ejecuta la herramienta oficial sin instalarla de forma global:
+
+```bash
+npx create-expo-app@latest react-native-dam --template blank
+```
+
+Plantillas disponibles:
+
+| Plantilla | Qué crea |
+| :--- | :--- |
+| `default` | Expo Router, TypeScript y una pantalla de ejemplo. |
+| `blank` | Proyecto mínimo en JavaScript con `App.js` y sin navegación. **La usada aquí.** |
+| `blank-typescript` | Igual que `blank` pero con TypeScript. |
+| `tabs` | Proyecto con pestañas ya configuradas con Expo Router. |
+| `bare-minimum` | Proyecto mínimo que además genera las carpetas nativas `android/` e `ios/`. |
+
+En este repositorio el comando ya se ejecutó en `master` (commit *«Initial
+commit»* de la plantilla, más el paso base 1 de la guía). En esta rama no se
+repite: se documenta para poder reconstruir el proyecto desde cero. Lo que sí
+se aplica en este repositorio son los pasos siguientes (dependencias, scripts y
+estructura).
+
+**Comprobación:** tras el comando aparecen `package.json`, `app.json`,
+`assets/`, `node_modules/` y `App.js`.
+
+### Paso 0.3 — Instalar librerías con `npx expo install`
+
+> ⚠️ **Regla de oro:** usa siempre `npx expo install <paquete>` en lugar de
+> `npm install <paquete>`. Expo consulta la versión del SDK (58) y elige la
+> versión compatible de cada librería; con `npm install` podrías romper la
+> compilación nativa.
+
+```bash
+npx expo install @react-native-async-storage/async-storage expo-secure-store \
+  @tanstack/react-query react-native-reanimated react-native-worklets \
+  react-native-gesture-handler
+```
+
+Se instalan las librerías que usan los temas 4, 5 y 9 del temario:
+
+| Paquete | Para qué | Tema |
+| :--- | :--- | :--- |
+| `@react-native-async-storage/async-storage` | Persistir el contador global en el dispositivo. | 4 |
+| `expo-secure-store` | Guardar secretos cifrados (en este clon no se usa: ver Tema 4). | 4 |
+| `@tanstack/react-query` | Caché y estados de peticiones a la API. | 5 |
+| `react-native-reanimated` | Animaciones en el hilo nativo. | 9 |
+| `react-native-worklets` | Requisito de Reanimated 4. | 9 |
+| `react-native-gesture-handler` | Gestos nativos (arrastrar, pulsar…). | 9 |
+
+`expo install` añade además el plugin `expo-secure-store` a `app.json`.
+
+**Comprobación:** `npx expo-doctor` no marca dependencias incompatibles.
+
+### Paso 0.4 — Arrancar el servidor: `npx expo start` y Expo Go
+
+```bash
+npx expo start        # o: npm start
+```
+
+* Aparece un **código QR**. En Android se escanea desde la app **Expo Go**; en
+  iPhone, con la cámara del sistema.
+* El móvil descarga el bundle por la red local y se activa **Fast Refresh**:
+  cada cambio en el código se ve al instante en el teléfono.
+* Teclas de la terminal: `a` abre Android, `i` abre iOS (solo macOS), `w` abre
+  la versión web en el navegador y `r` recarga la app.
+
+Aplicado en `package.json`: dos scripts extra que envuelven opciones útiles.
+
+```json
+"start:clear": "expo start --clear",
+"start:tunnel": "expo start --tunnel"
+```
+
+* `npm run start:clear` limpia la caché de Metro (útil cuando un cambio no se
+  refleja).
+* `npm run start:tunnel` publica el servidor por un túnel, para cuando el móvil
+  y el ordenador no están en la misma red.
+
+**Comprobación:** el QR aparece y al abrirlo en Expo Go se ve la pantalla
+«BIENVENIDOS A MI PAGINA DE APUNTES».
+
+### Paso 0.5 — Estructura del proyecto: `app/` y `src/`
+
+```text
+react-native-dam/
+├── app/                        # Solo pantallas: cada archivo es una ruta
+│   ├── _layout.js              # Stack + proveedores globales
+│   ├── index.js                # Ruta "/"
+│   ├── contador.js             # Ruta "/contador"
+│   ├── contadorcustom.js       # Ruta "/contadorcustom"
+│   ├── contadorglobal/[id].js  # Ruta "/contadorglobal/:id"
+│   ├── rickymorty.js           # Ruta "/rickymorty"
+│   └── +not-found.js           # Ruta 404
+├── src/                        # Código que NO es una ruta
+│   ├── components/             # Boton, Contador, ContadorCustom, ContadorGlobal, RickYMortyList
+│   ├── context/                # CountContext y CountProvider
+│   ├── customhooks/            # useCounter
+│   ├── data/                   # Datos estáticos (navegacion.js)
+│   ├── layouts/                # MainLayout
+│   └── theme/                  # colores.js
+├── assets/                     # Icono, splash e imágenes
+├── app.json                    # Configuración de la app
+└── package.json                # Scripts y dependencias
+```
+
+Regla: **`app/` solo contiene pantallas**; todo lo demás va en `src/` para que
+Expo Router no lo convierta en una URL. Crear un archivo puntual es crear una
+ruta.
+
+Aplicado en este paso: los enlaces del menú que estaban dentro de
+`MainLayout.js` se han movido a `src/data/navegacion.js`
+(`ENLACES_NAVEGACION`), un ejemplo de dato que no es pantalla y debe vivir en
+`src/`.
+
+**Comprobación:** `npm run build:web` sigue generando las mismas rutas.
+
+### Paso 0.6 — Dependencias clave del temario
+
+Resumen de las librerías del curso y dónde se usan en este clon:
+
+| Grupo | Paquetes | En este proyecto | Tema |
+| :--- | :--- | :--- | :--- |
+| Navegación y área segura | `expo-router`, `react-native-screens`, `react-native-safe-area-context`, `expo-linking`, `expo-constants`, `expo-status-bar` | `app/_layout.js`, `app/` y `MainLayout` | 1 |
+| Almacenamiento local | `@react-native-async-storage/async-storage` | Se usa en la rama `tema-4` | 4 |
+| Almacenamiento seguro | `expo-secure-store` | Instalado pero no usado (ver rama `tema-4`) | 4 |
+| Datos de API | `@tanstack/react-query` | Se usa en la rama `tema-5` | 5 |
+| Animaciones y gestos | `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler` | Se usan en la rama `tema-9` | 9 |
+| Estilos con Tailwind (opcional) | `nativewind`, `tailwindcss` | No se instalan: el clon usa `StyleSheet` (ver rama `tema-3`) | 3 |
+| Web | `react-dom`, `react-native-web`, `@expo/metro-runtime` | Necesarios para `npm run web` y `npm run build:web` | 8 |
+
+`expo-router`, `react-native-safe-area-context`, `react-native-screens`,
+`expo-linking`, `expo-constants` y `expo-status-bar` ya venían instalados en
+`master` (paso base 2); el resto se instaló en el paso 0.3.
+
+**Comprobación:** `npm ls --depth=0` lista todos los paquetes sin errores.
+
+### Paso 0.7 (OPTIONAL) — Emulador de Android con Android Studio (AVD)
+
+Solo hace falta si no tienes un teléfono Android a mano:
+
+1. Instala **Android Studio** desde <https://developer.android.com/studio> y, en
+   su asistente, deja marcados **Android SDK**, **Android Emulator** y
+   **Android SDK Command-line Tools**.
+2. Comprueba que la virtualización está activada en la BIOS/UEFI (WHPX en
+   Windows, Hypervisor.framework en macOS, KVM en Linux).
+3. Abre **More Actions → Virtual Device Manager → Create device**, elige un
+   perfil de teléfono (por ejemplo Pixel) y una imagen del sistema Android
+   (API reciente), termina el asistente y arranca el emulador con *play*.
+4. Con el emulador encendido, ejecuta `npx expo start` y pulsa `a` (o
+   `npm run android`). Expo instala Expo Go automáticamente en el emulador y
+   abre la app.
+
+**Comprobación:** `adb devices` lista el emulador (`emulator-5554 device`) y la
+app se abre en él.
 
 ---
 
