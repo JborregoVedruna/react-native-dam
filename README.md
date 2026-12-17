@@ -242,4 +242,44 @@ código, así que no genera cambios en el proyecto.
 built and deployed using a workflow» (o el enlace al workflow) en lugar de la
 opción de rama.
 
+### Paso 8.3 — La pipeline de despliegue (GitHub Actions)
+
+En `.github/workflows/deploy-pages.yml` se define un workflow que:
+
+* Se dispara en cada **push a `master`** y también a mano
+  (`workflow_dispatch`).
+* Declara permisos: `contents: read`, `pages: write` e `id-token: write`, y
+  `concurrency: group: pages` para que no se solapen dos despliegues.
+* Tiene dos jobs:
+  * **`build`**: descarga el código (`actions/checkout`), configura **Node 22**
+    (`actions/setup-node` con caché de npm), instala con `npm ci` (por eso
+    `package-lock.json` debe estar subido), ejecuta `npm run build:web:pages`,
+    prepara Pages (`actions/configure-pages`) y sube `dist/` como artefacto
+    (`actions/upload-pages-artifact`, con `include-hidden-files: true` para que
+    viaje `.nojekyll`).
+  * **`deploy`**: depende de `build`, publica el artefacto con
+    `actions/deploy-pages` en el entorno `github-pages` y expone su URL.
+
+El script `scripts/adaptar-pages.js` (llamado por `npm run build:web:pages`)
+adapta la salida de Expo a lo que necesita Pages:
+
+| Adaptación | Por qué |
+| :--- | :--- |
+| Crea `dist/.nojekyll` | Sin él, Jekyll ignora `_expo/` y el sitio sale en blanco. |
+| Copia `+not-found.html` a `404.html` | Pages sirve esa página en cualquier ruta inexistente. |
+| Duplica `contador.html` → `contador/index.html` (y las demás rutas) | Pages sirve `/contador` desde `contador/index.html` (URL bonita). |
+| Duplica `[id].html` → `contadorglobal/1/index.html` y `/2/index.html` | Son las dos rutas dinámicas que enlaza el menú de la app. |
+
+```bash
+npm run build:web:pages   # expo export --platform web && node scripts/adaptar-pages.js
+```
+
+Aplicado en este paso: creados `.github/workflows/deploy-pages.yml`,
+`scripts/adaptar-pages.js` y el script `build:web:pages` en `package.json`.
+
+**Comprobación:** en local, `npm run build:web:pages` termina con la lista de
+copias y crea `dist/.nojekyll`, `dist/404.html` y las carpetas por ruta. En
+GitHub, hacer push a `master` (o *Run workflow*) lanza la pipeline; el job
+`deploy` muestra la URL `https://jborregovedruna.github.io/react-native-dam/`.
+
 <!-- siguiente-paso -->
