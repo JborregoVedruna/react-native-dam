@@ -3,8 +3,8 @@
  * (`app/rickymorty.js`, ruta `/rickymorty`).
  */
 
-import MainLayout from '../src/layouts/MainLayout';
-import RickYMortyList from '../src/components/RickYMortyList';
+import MainLayout from '../../src/layouts/MainLayout';
+import RickYMortyList from '../../src/components/RickYMortyList';
 
 /**
  * Ruta `/rickymorty`: pinta la lista paginada de personajes.

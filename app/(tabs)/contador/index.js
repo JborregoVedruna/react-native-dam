@@ -1,11 +1,17 @@
 /**
- * @fileoverview Pantalla del contador local (`app/contador.js`, ruta `/contador`).
+ * @fileoverview Pantalla del contador local
+ * (`app/contador/index.js`, ruta `/contador`).
+ *
+ * Al vivir en `app/contador/index.js`, la carpeta `contador/` agrupa la ruta y
+ * el archivo `index.js` responde a `/contador` (igual que `app/index.js`
+ * responde a `/`). Se podría añadir `app/contador/detalle.js` para tener
+ * también `/contador/detalle`.
  */
 
 import { Text, StyleSheet } from 'react-native';
-import MainLayout from '../src/layouts/MainLayout';
-import Contador from '../src/components/Contador';
-import { colores } from '../src/theme/colores';
+import MainLayout from '../../../src/layouts/MainLayout';
+import Contador from '../../../src/components/Contador';
+import { colores } from '../../../src/theme/colores';
 
 /**
  * Ruta `/contador`: muestra un `Contador` con estado local.

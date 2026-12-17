@@ -7,24 +7,22 @@
  */
 
 import { useEffect, useState } from 'react';
-import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
+import { Platform, ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Link, router, usePathname } from 'expo-router';
+// OJO: SafeAreaView se importa de react-native-safe-area-context, NO de
+// 'react-native' (esa versión está obsoleta y no tiene en cuenta el Android
+// edge-to-edge).
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colores } from '../theme/colores';
+import { ENLACES_NAVEGACION } from '../data/navegacion';
 
 /**
- * Enlaces de la barra de navegación (mismo menú que react-dam).
+ * Bordes que protege el layout: arriba (notch / barra de estado) y abajo
+ * (barra de gestos). Los laterales no hace falta en vertical.
  *
- * @type {Array<{ href: string, etiqueta: string }>}
+ * @type {Array<'top' | 'right' | 'bottom' | 'left'>}
  */
-const ENLACES = [
-  { href: '/', etiqueta: 'Inicio' },
-  { href: '/contador', etiqueta: 'Contador' },
-  { href: '/rickymorty', etiqueta: 'Rick y Morty' },
-  { href: '/contadorglobal/1', etiqueta: 'Contador global 1' },
-  { href: '/contadorglobal/2', etiqueta: 'Contador global 2' },
-  { href: '/contadorcustom', etiqueta: 'Contador custom' },
-];
+const BORDES_SEGUROS = ['top', 'bottom'];
 
 /**
  * Marco común de todas las pantallas: cabecera, cuerpo con scroll y pie.
@@ -51,7 +49,7 @@ export default function MainLayout({ children, titulo, scroll = true }) {
   }, [rutaActual]);
 
   return (
-    <SafeAreaView style={styles.contenedor} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.contenedor} edges={BORDES_SEGUROS}>
       {/* Cabecera: marca y botón de volver atrás */}
       <View style={styles.cabecera}>
         <View style={styles.filaMarca}>
@@ -73,7 +71,7 @@ export default function MainLayout({ children, titulo, scroll = true }) {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.nav}
         >
-          {ENLACES.map((enlace) => {
+          {ENLACES_NAVEGACION.map((enlace) => {
             const activo =
               rutaActual === enlace.href ||
               (enlace.href !== '/' && rutaActual.startsWith(enlace.href.replace(/\/\d+$/, '')));
@@ -92,7 +90,14 @@ export default function MainLayout({ children, titulo, scroll = true }) {
 
       {/* Contenido de la pantalla actual */}
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.contenido}>
+        <ScrollView
+          contentContainerStyle={styles.contenido}
+          // `handled`: un toque sobre un botón funciona con el teclado abierto
+          // (no se gasta solo en cerrar el teclado).
+          keyboardShouldPersistTaps="handled"
+          // En iOS se puede arrastrar el teclado hacia abajo; en Android/web, on-drag.
+          keyboardDismissMode={Platform.select({ ios: 'interactive', default: 'on-drag' })}
+        >
           {titulo ? <Text style={styles.titulo}>{titulo}</Text> : null}
           {children}
         </ScrollView>
