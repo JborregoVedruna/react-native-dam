@@ -284,4 +284,43 @@ estilo por defecto, y el segundo define los suyos.
 **Comprobación:** `npm run build:web` compila sin errores y en `/` el primer
 texto del bloque se ve oscuro y de tamaño normal pese al color rojo del padre.
 
+### Paso 3.4 (OPTIONAL) — NativeWind: Tailwind CSS en React Native
+
+NativeWind permite escribir clases de utilidad de Tailwind en las props
+`className` de los componentes nativos:
+
+```jsx
+<View className="flex-1 items-center justify-center bg-white">
+  <Text className="text-xl font-bold text-slate-900">Hola</Text>
+</View>
+```
+
+Cómo se instalaría y configuraría (NO aplicado en este proyecto):
+
+```bash
+npx expo install nativewind tailwindcss react-native-reanimated \
+  react-native-worklets react-native-safe-area-context
+```
+
+1. `tailwind.config.js` con `presets: [require('nativewind/preset')]` y
+   `content: ['./app/**/*.{js,jsx}', './src/**/*.{js,jsx}']`.
+2. `global.css` con `@tailwind base; @tailwind components; @tailwind utilities;`.
+3. `babel.config.js` con el preset `nativewind/babel` (y el de worklets de
+   Reanimated).
+4. `metro.config.js` con `withNativeWind(config, { input: './global.css' })`.
+5. `app.json`: `web.bundler: "metro"` (ya está en este proyecto) e importar
+   `./global.css` en `app/_layout.js`.
+6. Envolver la app o configurar `cssInterop` para los componentes de terceros.
+
+**Por qué no se ha instalado en este clon:** el clon de `react-dam` ya tiene su
+sistema de estilos con `StyleSheet.create()` y una paleta centralizada en
+`src/theme/colores.js`, y el temario recomienda aprender primero la API nativa
+de estilos. Añadir NativeWind cambiaría la configuración de Babel y Metro de
+todo el proyecto (afectando a los temas 0, 1, 8 y 9) sin necesidad, y habría
+que mantener dos enfoques de estilos a la vez. Queda documentado para un
+proyecto nuevo que parta de Tailwind.
+
+**Comprobación:** no hay cambios de código; `npm run build:web` sigue
+funcionando igual con `StyleSheet`.
+
 <!-- siguiente-paso -->
