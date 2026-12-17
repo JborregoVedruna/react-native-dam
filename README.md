@@ -351,4 +351,49 @@ y **Cerrar** (`<Button>`) que lo cierran, más `onRequestClose` para Android.
 **Comprobación:** en `/`, pulsar «Abrir modal» muestra la tarjeta superpuesta;
 «Aceptar» o «Cerrar» la ocultan; en Android el botón «atrás» también la cierra.
 
+### Paso 9.7 — `<RefreshControl>`: deslizar hacia abajo para actualizar
+
+Es el gesto de «tirar para recargar» de las apps nativas. En React Native
+**no se usa un componente suelto**: se pasa como prop `refreshControl` del
+`ScrollView` (o `FlatList`):
+
+```jsx
+import { RefreshControl, ScrollView } from 'react-native';
+
+<ScrollView
+  refreshControl={
+    <RefreshControl
+      refreshing={refrescando}      // booleano: muestra/oculta la rueda
+      onRefresh={onRefrescar}       // se llama al soltar tras tirar hacia abajo
+      colors={[colores.acento]}     // color de la rueda (Android)
+      tintColor={colores.acento}    // color de la rueda (iOS)
+    />
+  }
+>
+  …
+</ScrollView>
+```
+
+* **`refreshing`** es controlado por la app: al dispararse `onRefresh` hay que
+  ponerlo en `true` y pasarlo a `false` cuando acabe la recarga (si no, la
+  rueda se queda girando).
+* En **web** el gesto no existe; el patrón habitual es ofrecer un botón
+  equivalente que llame a la misma función.
+* Como el `ScrollView` principal está en `MainLayout`, el `RefreshControl` se
+  añade allí y cada pantalla lo activa pasando `refrescando` y `onRefrescar`.
+
+Aplicado en este paso:
+
+* `src/layouts/MainLayout.js`: nuevas props `refrescando` (por defecto `false`)
+  y `onRefrescar`. El `ScrollView` del cuerpo monta el `<RefreshControl>` solo
+  si llega `onRefrescar`; las pantallas que no lo pasan se comportan igual.
+* `app/index.js`: estado `refrescando` y `ultimaActualizacion`, `onRefrescar`
+  simula una recarga de 1,2 s con `setTimeout` (limpiado al desmontar con
+  `clearTimeout`), y en `Platform.OS === 'web'` se muestra un botón
+  «Actualizar» que ejecuta la misma acción.
+
+**Comprobación:** en el móvil, en `/`, tirar hacia abajo muestra la rueda de
+color de acento durante 1,2 s y luego aparece «Última actualización: …». En web
+el botón «Actualizar» hace lo mismo.
+
 <!-- siguiente-paso -->
