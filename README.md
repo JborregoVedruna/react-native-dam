@@ -167,7 +167,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-1` | Navegación con Expo Router | ✅ en la rama `tema-1` |
 | `tema-2` | Componentes nativos | ✅ en la rama `tema-2` |
 | `tema-3` | Estilos y Flexbox | ✅ en la rama `tema-3` |
-| `tema-4` | Persistencia local | pendiente |
+| `tema-4` | Persistencia local | ✅ en la rama `tema-4` |
 | `tema-5` | TanStack Query | pendiente |
 | `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
 | `tema-7` | Compilar el APK | pendiente |
@@ -885,5 +885,219 @@ proyecto nuevo que parta de Tailwind.
 
 **Comprobación:** no hay cambios de código; `npm run build:web` sigue
 funcionando igual con `StyleSheet`.
+
+---
+
+## Tema 4: Persistencia local (AsyncStorage, SecureStore y useContext)
+
+### Paso 4.1 — AsyncStorage: el `localStorage` del móvil
+
+En React Native **no existe `window.localStorage`**. El equivalente es
+`@react-native-async-storage/async-storage`, un almacén clave-valor del
+dispositivo:
+
+```bash
+npx expo install @react-native-async-storage/async-storage
+```
+
+| `localStorage` (web) | `AsyncStorage` (móvil) |
+| :--- | :--- |
+| Síncrono: `localStorage.getItem('k')` | Asíncrono: `await AsyncStorage.getItem('k')` |
+| Devuelve `string \| null` | Devuelve `Promise<string \| null>` |
+| `setItem`, `removeItem`, `clear` | `setItem`, `removeItem`, `clear` (todos Promise) |
+| Solo strings | Solo strings: usa `JSON.stringify`/`JSON.parse` |
+
+Detalles importantes:
+
+* **Todo es asíncrono**: usa `async/await` (o `.then()`) y envuelve las
+  llamadas en `try/catch`; el almacenamiento puede fallar (disco lleno, permisos).
+* **Solo guarda strings**: un número se guarda con `String(valor)` y se
+  recupera con `Number(valor)`; un objeto, con `JSON.stringify`/`JSON.parse`.
+* **No cifra**: sirve para progreso, preferencias y apuntes; nunca para
+  contraseñas ni tokens.
+* Usa **claves con prefijo propio** (aquí `@react_native_dam/…`) para no chocar
+  con otros datos.
+* Funciona también en web (react-native-web usa IndexedDB/localStorage por
+  debajo), así que `npm run build:web` sigue funcionando.
+
+Aplicado en este paso: se ha instalado la librería y se ha creado
+`src/storage/contadorStorage.js` con tres funciones (`leerContador`,
+`guardarContador`, `borrarContador`), la clave `@react_native_dam/contador` y
+`try/catch` en cada operación. El módulo se conecta al contador global en el
+paso 4.5.
+
+```js
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+await AsyncStorage.setItem('@react_native_dam/contador', String(3));
+const valor = await AsyncStorage.getItem('@react_native_dam/contador'); // '3'
+await AsyncStorage.removeItem('@react_native_dam/contador');
+```
+
+**Comprobación:** `npm ls @react-native-async-storage/async-storage` muestra la
+versión instalada y `npm run build:web` sigue compilando.
+
+### Paso 4.2 — Expo Secure Store: datos sensibles cifrados
+
+`expo-secure-store` guarda pares clave-valor **cifrados por el sistema
+operativo**: Keychain en iOS y Keystore en Android. Está pensado para secretos
+pequeños (tokens JWT, refresh tokens, contraseñas, claves de API).
+
+```bash
+npx expo install expo-secure-store
+```
+
+```js
+import * as SecureStore from 'expo-secure-store';
+
+// Las claves solo admiten letras, números, '.', '-' y '_'
+await SecureStore.setItemAsync('tema4_token_demo', 'eyJhbGciOiJIUzI1Ni...');
+const token = await SecureStore.getItemAsync('tema4_token_demo');
+await SecureStore.deleteItemAsync('tema4_token_demo');
+
+// En web devuelve false
+const disponible = await SecureStore.isAvailableAsync();
+```
+
+Limitaciones a tener en cuenta:
+
+* **Solo Android, iOS y tvOS**: en web no existe, y `npm run build:web` de este
+  proyecto es un objetivo real (tema 8), así que cualquier uso debería ir
+  protegido con `Platform.OS !== 'web'`.
+* Solo strings y valores pequeños (unos 2 KB recomendados): para objetos,
+  `JSON.stringify`.
+* En iOS el valor sobrevive a reinstalar la app con el mismo bundle ID; en
+  Android se borra al desinstalar.
+* Requiere un *development build* o Expo Go (que ya incluye el módulo); no
+  basta con recargar el bundle en una app nativa propia.
+
+**Por qué no se ha implementado en este clon:** la app no maneja ningún dato
+sensible. Lo único que se persiste es el valor del contador global, que no es
+un secreto y además debe funcionar en web, así que va en AsyncStorage (paso
+4.5). Guardar el contador en SecureStore sería más lento, limitaría el tamaño y
+rompería la versión web. El mismo patrón de lectura/escritura que se explica en
+el paso 4.5 se aplicaría con `SecureStore.getItemAsync`/`setItemAsync` en una
+app con login. Tampoco se ha instalado la dependencia para no añadir un módulo
+nativo sin uso.
+
+**Comprobación:** no hay cambios de código; el tema queda documentado y
+`npm run build:web` sigue igual.
+
+### Paso 4.3 — Comparativa: AsyncStorage vs Expo Secure Store
+
+| Criterio | AsyncStorage | Expo Secure Store |
+| :--- | :--- | :--- |
+| Cifrado | ❌ Texto plano en el almacenamiento de la app | ✅ Cifrado por el SO (Keychain / Keystore) |
+| Plataformas | Android, iOS y **web** | Solo Android, iOS y tvOS (**no web**) |
+| Tipo de dato | Solo strings (JSON con `JSON.stringify`) | Solo strings, valores pequeños (~2 KB) |
+| Velocidad | Muy rápido | Más lento (cifra y descifra en cada acceso) |
+| Tamaño | Sin límite práctico para textos y JSON | Recomendado < 2 KB por valor |
+| Persistencia al desinstalar | Se borra | iOS: sobrevive (mismo bundle ID); Android: se borra |
+| Uso típico | Progreso, ajustes, apuntes, caché sencilla | Tokens de sesión, contraseñas, claves API |
+| API | `getItem`/`setItem`/`removeItem` | `getItemAsync`/`setItemAsync`/`deleteItemAsync` |
+
+**Regla práctica:** si el dato no debe aparecer en texto plano cuando alguien
+accede al almacenamiento del dispositivo, va en **Secure Store**; el resto, en
+**AsyncStorage**. Ambos son asíncronos y se usan con `async/await` y
+`try/catch`.
+
+Decisión en este clon: el contador global va en **AsyncStorage** porque no es
+un secreto y la app también se publica en web (tema 8), donde Secure Store no
+existe.
+
+**Comprobación:** no hay cambios de código; la tabla resume el criterio que se
+aplica en el paso 4.5.
+
+### Paso 4.4 — Estado global con `useContext` (sin librerías externas)
+
+Para compartir un dato entre pantallas alejadas del árbol no hace falta
+Redux ni Zustand: `createContext` + un Provider + un hook personalizado
+resuelven el caso.
+
+1. **Crear el contexto** (`src/context/CountContext/CountContext.js`):
+   `export const CountContext = createContext(null);`
+2. **Montar el Provider** en la raíz (`app/_layout.js`) con el estado que se
+   comparte: `<CountProvider>` guarda `{ count, setCount }` con `useState` y
+   lo publica en `value`.
+3. **Leerlo** con `useContext(CountContext)`.
+4. **Encapsular el acceso en un hook** (`useCount`): menos imports repetidos y
+   un error claro si un componente se usa fuera del Provider.
+
+```js
+// src/customhooks/useCount.js
+import { useContext } from 'react';
+import { CountContext } from '../context/CountContext/CountContext';
+
+export default function useCount() {
+  const contexto = useContext(CountContext);
+  if (!contexto) {
+    throw new Error('useCount debe usarse dentro de <CountProvider>');
+  }
+  return contexto;
+}
+```
+
+Como el estado vive en memoria, cambiar `count` actualiza **todas** las
+pantallas que lo leen a la vez (por eso `/contadorglobal/1` y
+`/contadorglobal/2` muestran el mismo valor). La persistencia en disco es un
+complemento en paralelo, no sustituye al estado de React.
+
+Aplicado en este paso: se ha creado `src/customhooks/useCount.js`,
+`CountContext` pasa a tener `null` como valor por defecto (para poder detectar
+el uso fuera del Provider) y `ContadorGlobal` ya no importa `useContext` ni
+`CountContext`: usa `useCount()`.
+
+**Comprobación:** cambiar el valor en `/contadorglobal/1` y navegar a
+`/contadorglobal/2` sigue mostrando el mismo número; `npm run build:web` pasa.
+
+### Paso 4.5 — Patrón: leer al montar y guardar al cambiar
+
+El patrón para persistir estado global es siempre el mismo:
+
+1. **Al montar**, un `useEffect` lee la clave con
+   `AsyncStorage.getItem` (con `Promise.all` si son varias) y, si hay valor,
+   lo carga en el estado. Una bandera `cargado`/`cargando` evita guardar el
+   valor inicial por error y evita parpadeos en la interfaz.
+2. **Al cambiar**, primero se actualiza el estado de React (la UI responde al
+   instante) y después se escribe en disco con `setItem`.
+3. **Al reiniciar**, se pone el estado a su valor inicial y se borra la clave
+   con `removeItem`.
+
+Aplicado en este paso:
+
+* `src/context/CountContext/CountProvider.js`: lee el contador al montar,
+  guarda cada cambio en AsyncStorage (solo cuando `cargado` es `true`),
+  expone `reiniciar` (estado a 0 + `borrarContador()`) y `cargando`, y
+  memoiza el `value` con `useMemo`.
+* `src/components/ContadorGlobal.js`: mientras `cargando` es `true` muestra
+  «Cargando contador guardado…»; añade el botón **«Reiniciar y borrar
+  guardado»**.
+
+```js
+// Resumen del Provider
+useEffect(() => {                     // 1) leer al montar
+  leerContador().then((guardado) => {
+    if (guardado !== null) setCountState(guardado);
+    setCargado(true);
+  });
+}, []);
+
+useEffect(() => {                     // 2) guardar al cambiar
+  if (!cargado) return;
+  guardarContador(count);
+}, [count, cargado]);
+
+const reiniciar = useCallback(() => { // 3) reiniciar
+  setCountState(0);
+  borrarContador();
+}, []);
+```
+
+El mismo patrón se aplica a una sesión cambiando `AsyncStorage` por
+`SecureStore.getItemAsync` / `setItemAsync` (paso 4.2).
+
+**Comprobación:** en `/contadorglobal/1` pulsa `+` varias veces, recarga la
+página o cierra y reabre la app: el valor se conserva. Pulsa «Reiniciar y
+borrar guardado» y recarga: vuelve a 0.
 
 <!-- siguiente-paso -->
