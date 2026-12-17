@@ -169,9 +169,53 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-3` | Estilos y Flexbox | pendiente |
 | `tema-4` | Persistencia local | pendiente |
 | `tema-5` | TanStack Query | pendiente |
-| `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
+| `tema-6` | Área segura, teclado y ciclo de vida | ✅ en la rama `tema-6` |
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 6: Área segura, teclado y ciclo de vida
+
+### Paso 6.1 — `SafeAreaView` (área segura)
+
+Los móviles tienen **muesca/notch/Dynamic Island** arriba y **barra de gestos**
+abajo, y Android 15+ dibuja las apps *edge-to-edge* (a pantalla completa detrás
+de las barras del sistema). Sin protección, la cabecera quedaría tapada por el
+reloj o la batería y el pie por la barra de gestos.
+
+* `SafeAreaProvider` se monta **una sola vez** en `app/_layout.js`; mide el
+  área segura real del dispositivo y la reparte por contexto.
+* `SafeAreaView` se importa de **`react-native-safe-area-context`**, no de
+  `react-native` (la versión del core está obsoleta y no contempla el
+  edge-to-edge de Android).
+* `edges={['top', 'bottom']}` elige qué bordes se rellenan automáticamente.
+* `initialWindowMetrics` en el Provider da valores aproximados en el primer
+  render para evitar un parpadeo antes de la medición asíncrona.
+
+```jsx
+// app/_layout.js
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
+
+<SafeAreaProvider initialMetrics={initialWindowMetrics}>
+  {/* navegación */}
+</SafeAreaProvider>
+
+// src/layouts/MainLayout.js
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const BORDES_SEGUROS = ['top', 'bottom'];
+<SafeAreaView style={styles.contenedor} edges={BORDES_SEGUROS}>…</SafeAreaView>
+```
+
+Aplicado en este paso: `app/_layout.js` pasa `initialMetrics={initialWindowMetrics}`
+al `SafeAreaProvider` y `src/layouts/MainLayout.js` extrae los bordes a la
+constante `BORDES_SEGUROS` y recuerda en comentarios el import correcto. Como
+todas las pantallas usan `MainLayout`, todas heredan el área segura.
+
+**Comprobación:** en un móvil con notch o en el emulador, la cabecera («MyApp»)
+queda por debajo de la barra de estado y el pie por encima de la barra de
+gestos; en web no hay ningún cambio visible.
 
 <!-- siguiente-paso -->

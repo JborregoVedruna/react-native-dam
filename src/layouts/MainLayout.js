@@ -9,8 +9,19 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Link, router, usePathname } from 'expo-router';
+// OJO: SafeAreaView se importa de react-native-safe-area-context, NO de
+// 'react-native' (esa versión está obsoleta y no tiene en cuenta el Android
+// edge-to-edge).
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colores } from '../theme/colores';
+
+/**
+ * Bordes que protege el layout: arriba (notch / barra de estado) y abajo
+ * (barra de gestos). Los laterales no hace falta en vertical.
+ *
+ * @type {Array<'top' | 'right' | 'bottom' | 'left'>}
+ */
+const BORDES_SEGUROS = ['top', 'bottom'];
 
 /**
  * Enlaces de la barra de navegación (mismo menú que react-dam).
@@ -51,7 +62,7 @@ export default function MainLayout({ children, titulo, scroll = true }) {
   }, [rutaActual]);
 
   return (
-    <SafeAreaView style={styles.contenedor} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.contenedor} edges={BORDES_SEGUROS}>
       {/* Cabecera: marca y botón de volver atrás */}
       <View style={styles.cabecera}>
         <View style={styles.filaMarca}>

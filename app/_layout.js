@@ -9,7 +9,10 @@
 
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  initialWindowMetrics,
+} from 'react-native-safe-area-context';
 import { CountProvider } from '../src/context/CountContext/CountProvider';
 import { colores } from '../src/theme/colores';
 
@@ -21,7 +24,9 @@ import { colores } from '../src/theme/colores';
 export default function RootLayout() {
   return (
     // Paso 1: SafeAreaProvider da los márgenes seguros del dispositivo a toda la app.
-    <SafeAreaProvider>
+    // `initialMetrics` evita un parpadeo en el primer render (esquinas sin recortar)
+    // mientras se miden de forma asíncrona las áreas seguras reales.
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       {/* Paso 2: CountProvider comparte el contador global con todas las pantallas. */}
       <CountProvider>
         <StatusBar style="dark" />
