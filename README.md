@@ -271,4 +271,29 @@ nativo sin uso.
 **Comprobación:** no hay cambios de código; el tema queda documentado y
 `npm run build:web` sigue igual.
 
+### Paso 4.3 — Comparativa: AsyncStorage vs Expo Secure Store
+
+| Criterio | AsyncStorage | Expo Secure Store |
+| :--- | :--- | :--- |
+| Cifrado | ❌ Texto plano en el almacenamiento de la app | ✅ Cifrado por el SO (Keychain / Keystore) |
+| Plataformas | Android, iOS y **web** | Solo Android, iOS y tvOS (**no web**) |
+| Tipo de dato | Solo strings (JSON con `JSON.stringify`) | Solo strings, valores pequeños (~2 KB) |
+| Velocidad | Muy rápido | Más lento (cifra y descifra en cada acceso) |
+| Tamaño | Sin límite práctico para textos y JSON | Recomendado < 2 KB por valor |
+| Persistencia al desinstalar | Se borra | iOS: sobrevive (mismo bundle ID); Android: se borra |
+| Uso típico | Progreso, ajustes, apuntes, caché sencilla | Tokens de sesión, contraseñas, claves API |
+| API | `getItem`/`setItem`/`removeItem` | `getItemAsync`/`setItemAsync`/`deleteItemAsync` |
+
+**Regla práctica:** si el dato no debe aparecer en texto plano cuando alguien
+accede al almacenamiento del dispositivo, va en **Secure Store**; el resto, en
+**AsyncStorage**. Ambos son asíncronos y se usan con `async/await` y
+`try/catch`.
+
+Decisión en este clon: el contador global va en **AsyncStorage** porque no es
+un secreto y la app también se publica en web (tema 8), donde Secure Store no
+existe.
+
+**Comprobación:** no hay cambios de código; la tabla resume el criterio que se
+aplica en el paso 4.5.
+
 <!-- siguiente-paso -->
