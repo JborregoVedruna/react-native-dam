@@ -171,7 +171,50 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-5` | TanStack Query | pendiente |
 | `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
 | `tema-7` | Compilar el APK | pendiente |
-| `tema-8` | Despliegue en GitHub Pages | pendiente |
+| `tema-8` | Despliegue en GitHub Pages | ✅ en la rama `tema-8` |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 8: Despliegue en GitHub Pages
+
+### Paso 8.1 — `app.json`: salida web estática y ruta base (`baseUrl`)
+
+La app ya está preparada para exportarse como web (`npm run build:web`):
+
+* `expo.web.output: "static"`: Expo genera un **HTML por cada ruta** (`/`,
+  `/contador`, `/rickymorty`…) más los assets JS/CSS en `_expo/static/`.
+* `expo.web.bundler: "metro"`: usa Metro también para web.
+
+GitHub Pages publica los repositorios de proyecto en una **subcarpeta**:
+`https://usuario.github.io/<repo>/`, no en la raíz del dominio. Por eso hay que
+decirle a Expo cuál es esa subcarpeta:
+
+```json
+// app.json (este proyecto)
+{
+  "expo": {
+    "web": { "output": "static", "bundler": "metro" },
+    "experiments": { "baseUrl": "/react-native-dam" }
+  }
+}
+```
+
+`baseUrl` es el nombre del repositorio en GitHub con `/` delante. Así:
+
+* Los `<script>`/`<link>` del HTML apuntan a
+  `/react-native-dam/_expo/static/js/web/...` en vez de `/_expo/...`.
+* Los enlaces y la navegación de Expo Router trabajan bajo esa subcarpeta.
+
+Si cambias el nombre del repositorio hay que actualizar `baseUrl` (si no, el
+sitio sale en blanco por assets 404). Si el repo se llama
+`usuario.github.io` o usas un dominio propio, `baseUrl` debe ser `""` (vacío).
+
+Aplicado en este paso: añadido `experiments.baseUrl: "/react-native-dam"` en
+`app.json` (el repositorio remoto es `github.com/JborregoVedruna/react-native-dam`).
+
+**Comprobación:** tras `npm run build:web`, `dist/index.html` referencia
+`/react-native-dam/_expo/static/js/web/...` y las rutas generadas siguen siendo
+las 7 de siempre.
 
 <!-- siguiente-paso -->
