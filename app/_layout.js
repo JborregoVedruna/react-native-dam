@@ -1,10 +1,11 @@
 /**
  * @fileoverview Layout raíz de la app (`app/_layout.js`).
  *
- * Es el envoltorio común a todas las rutas: monta el `Stack` de Expo Router
- * (pantallas apiladas con botón de volver atrás) y los proveedores globales
- * (`SafeAreaProvider`, `CountProvider` y `QueryClientProvider`), igual que
- * react-dam envolvía todo con `CountProvider` y `<RouterProvider>`.
+ * Es el envoltorio común a todas las rutas: no es una pantalla ni tiene URL
+ * propia. Monta el `Stack` de Expo Router (pantallas apiladas con cabecera y
+ * botón de volver atrás) y los proveedores globales (`SafeAreaProvider`,
+ * `QueryClientProvider` y `CountProvider`), igual que react-dam envolvía todo
+ * con `CountProvider` y `<RouterProvider>`.
  */
 
 import { Stack } from 'expo-router';
@@ -46,14 +47,24 @@ export default function RootLayout() {
         {/* Paso 3: CountProvider comparte el contador global con todas las pantallas. */}
         <CountProvider>
           <StatusBar style="dark" />
-          {/* Paso 4: Stack de Expo Router. Cada pantalla dibuja su propia cabecera
-              (MainLayout), por eso ocultamos la cabecera nativa del Stack. */}
+          {/* Paso 4: Stack de Expo Router. La pantalla "(tabs)" agrupa las secciones
+              principales con barra de pestañas; el resto de rutas se apilan encima.
+              Cada pantalla dibuja su propia cabecera (MainLayout), por eso ocultamos
+              la cabecera nativa del Stack; aun así registramos cada pantalla con su
+              título por si se activa más adelante. */}
           <Stack
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: colores.fondo },
             }}
-          />
+          >
+            <Stack.Screen name="(tabs)" options={{ title: 'Inicio' }} />
+            <Stack.Screen
+              name="contadorglobal/[id]"
+              options={{ title: 'Contador global' }}
+            />
+            <Stack.Screen name="+not-found" options={{ title: 'Página no encontrada' }} />
+          </Stack>
         </CountProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
