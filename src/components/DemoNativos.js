@@ -7,7 +7,7 @@
  */
 
 import { useState } from 'react';
-import { Button, View, Text, StyleSheet } from 'react-native';
+import { Button, Switch, View, Text, StyleSheet } from 'react-native';
 import { colores } from '../theme/colores';
 
 /**
@@ -18,6 +18,9 @@ import { colores } from '../theme/colores';
 export default function DemoNativos() {
   // Paso 1: Contador de pulsaciones del <Button> prefabricado.
   const [pulsaciones, setPulsaciones] = useState(0);
+
+  // Paso 2: Estado controlado del <Switch> (interruptor booleano).
+  const [modoRepaso, setModoRepaso] = useState(false);
 
   return (
     <View style={styles.panel}>
@@ -32,6 +35,25 @@ export default function DemoNativos() {
         onPress={() => setPulsaciones((valor) => valor + 1)}
       />
       <Text style={styles.resultado}>Pulsaciones: {pulsaciones}</Text>
+
+      {/* Paso 3: <Switch> = interruptor booleano controlado con `value` y
+          `onValueChange`. Admite trackColor, thumbColor y disabled. */}
+      <Text style={styles.etiqueta}>2. Switch (interruptor booleano)</Text>
+      <View style={styles.fila}>
+        <Text style={styles.resultado}>Modo repaso: {modoRepaso ? 'activado' : 'desactivado'}</Text>
+        <Switch
+          value={modoRepaso}
+          onValueChange={setModoRepaso}
+          trackColor={{ false: colores.borde, true: colores.acentoSuave }}
+          thumbColor={modoRepaso ? colores.acento : colores.superficie}
+          accessibilityLabel="Modo repaso"
+        />
+      </View>
+      {modoRepaso ? (
+        <Text style={styles.nota}>
+          Repasa los temas 0 a 9 antes del examen.
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -61,5 +83,14 @@ const styles = StyleSheet.create({
   resultado: {
     fontSize: 14,
     color: colores.textoSecundario,
+  },
+  fila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  nota: {
+    fontSize: 13,
+    color: colores.acentoFuerte,
   },
 });

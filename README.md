@@ -203,4 +203,28 @@ pulsaciones.
 **Comprobación:** `npm run build:web` compila y en `/` el botón «Aceptar» del
 panel suma 1 al contador «Pulsaciones» cada vez que se pulsa.
 
+### Paso 9.2 — `<Switch>`: interruptor booleano
+
+Equivale a `<input type="checkbox">` en la web, pero se dibuja como el
+interruptor de los ajustes del sistema. Es un **componente controlado**:
+recibe `value` (booleano) y `onValueChange` (recibe el nuevo booleano).
+
+```jsx
+import { Switch } from 'react-native';
+
+<Switch
+  value={modoRepaso}
+  onValueChange={setModoRepaso}
+  trackColor={{ false: colores.borde, true: colores.acentoSuave }}
+  thumbColor={modoRepaso ? colores.acento : colores.superficie}
+  disabled={false}
+/>
+```
+
+Aplicado en este paso: el panel `DemoNativos` añade el interruptor «Modo
+repaso»; al activarlo aparece el texto de repaso del temario.
+
+**Comprobación:** en `/`, tocar el interruptor cambia el texto
+«Modo repaso: activado/desactivado» y muestra u oculta la nota.
+
 <!-- siguiente-paso -->
