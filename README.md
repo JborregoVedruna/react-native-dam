@@ -217,4 +217,29 @@ Aplicado en este paso: añadido `experiments.baseUrl: "/react-native-dam"` en
 `/react-native-dam/_expo/static/js/web/...` y las rutas generadas siguen siendo
 las 7 de siempre.
 
+### Paso 8.2 — Activar GitHub Pages con origen «GitHub Actions»
+
+En el repositorio de GitHub (hay que tener permisos de administración):
+
+1. **Settings → Pages**.
+2. En *Build and deployment → Source*, elige **GitHub Actions** (no
+   *Deploy from a branch*).
+3. No hace falta crear la rama `gh-pages` ni tokens: el workflow usa el
+   `GITHUB_TOKEN` del propio repositorio con los permisos que se declaran en el
+   YAML (`pages: write`, `id-token: write`).
+4. En organizaciones puede ser necesario permitir GitHub Pages/Actions en la
+   política de la organización (Settings → Actions → General → Workflow
+   permissions).
+
+Si se deja *Deploy from a branch*, el job `deploy` falla con
+**`Get Pages site failed`** porque el sitio no está configurado para ser
+desplegado por Actions.
+
+Este ajuste vive en la configuración del repositorio de GitHub, no en el
+código, así que no genera cambios en el proyecto.
+
+**Comprobación:** Settings → Pages muestra «GitHub Pages is currently being
+built and deployed using a workflow» (o el enlace al workflow) en lugar de la
+opción de rama.
+
 <!-- siguiente-paso -->
