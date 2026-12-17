@@ -225,4 +225,50 @@ await AsyncStorage.removeItem('@react_native_dam/contador');
 **Comprobación:** `npm ls @react-native-async-storage/async-storage` muestra la
 versión instalada y `npm run build:web` sigue compilando.
 
+### Paso 4.2 — Expo Secure Store: datos sensibles cifrados
+
+`expo-secure-store` guarda pares clave-valor **cifrados por el sistema
+operativo**: Keychain en iOS y Keystore en Android. Está pensado para secretos
+pequeños (tokens JWT, refresh tokens, contraseñas, claves de API).
+
+```bash
+npx expo install expo-secure-store
+```
+
+```js
+import * as SecureStore from 'expo-secure-store';
+
+// Las claves solo admiten letras, números, '.', '-' y '_'
+await SecureStore.setItemAsync('tema4_token_demo', 'eyJhbGciOiJIUzI1Ni...');
+const token = await SecureStore.getItemAsync('tema4_token_demo');
+await SecureStore.deleteItemAsync('tema4_token_demo');
+
+// En web devuelve false
+const disponible = await SecureStore.isAvailableAsync();
+```
+
+Limitaciones a tener en cuenta:
+
+* **Solo Android, iOS y tvOS**: en web no existe, y `npm run build:web` de este
+  proyecto es un objetivo real (tema 8), así que cualquier uso debería ir
+  protegido con `Platform.OS !== 'web'`.
+* Solo strings y valores pequeños (unos 2 KB recomendados): para objetos,
+  `JSON.stringify`.
+* En iOS el valor sobrevive a reinstalar la app con el mismo bundle ID; en
+  Android se borra al desinstalar.
+* Requiere un *development build* o Expo Go (que ya incluye el módulo); no
+  basta con recargar el bundle en una app nativa propia.
+
+**Por qué no se ha implementado en este clon:** la app no maneja ningún dato
+sensible. Lo único que se persiste es el valor del contador global, que no es
+un secreto y además debe funcionar en web, así que va en AsyncStorage (paso
+4.5). Guardar el contador en SecureStore sería más lento, limitaría el tamaño y
+rompería la versión web. El mismo patrón de lectura/escritura que se explica en
+el paso 4.5 se aplicaría con `SecureStore.getItemAsync`/`setItemAsync` en una
+app con login. Tampoco se ha instalado la dependencia para no añadir un módulo
+nativo sin uso.
+
+**Comprobación:** no hay cambios de código; el tema queda documentado y
+`npm run build:web` sigue igual.
+
 <!-- siguiente-paso -->
