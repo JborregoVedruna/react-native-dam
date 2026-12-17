@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Button,
   ImageBackground,
+  Modal,
   Pressable,
   Switch,
   View,
@@ -37,6 +38,9 @@ export default function DemoNativos() {
 
   // Paso 4: Estado para ocultar la barra de estado del sistema.
   const [ocultarBarra, setOcultarBarra] = useState(false);
+
+  // Paso 5: Visibilidad de la ventana <Modal>.
+  const [modalVisible, setModalVisible] = useState(false);
 
   // Al activar `comprobando`, un temporizador lo apaga a los 1,4 s.
   useEffect(() => {
@@ -138,6 +142,47 @@ export default function DemoNativos() {
           accessibilityLabel="Ocultar barra de estado"
         />
       </View>
+
+      {/* Paso 8: <Modal> se coloca por encima de todo el contenido. Necesita
+          `visible` y `onRequestClose` (botón físico atrás de Android); no se
+          cierra solo, hay que cambiar `visible` a false desde un botón. */}
+      <Text style={styles.etiqueta}>6. Modal</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setModalVisible(true)}
+        style={({ pressed }) => [styles.botonDemo, pressed && styles.botonPulsado]}
+      >
+        <Text style={styles.textoBotonDemo}>Abrir modal</Text>
+      </Pressable>
+
+      <Modal
+        visible={modalVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalFondo}>
+          <View style={styles.modalTarjeta}>
+            <Text style={styles.modalTitulo}>Ventana modal</Text>
+            <Text style={styles.modalTexto}>
+              Se dibuja por encima de toda la app con fondo semitransparente.
+              Se cierra con los botones o con el botón físico «atrás» de Android.
+            </Text>
+            <View style={styles.modalBotones}>
+              <Button
+                title="Aceptar"
+                color={colores.acento}
+                onPress={() => setModalVisible(false)}
+              />
+              <Button
+                title="Cerrar"
+                color={colores.textoSecundario}
+                onPress={() => setModalVisible(false)}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -227,5 +272,35 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  modalFondo: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    backgroundColor: 'rgba(15, 23, 42, 0.6)',
+  },
+  modalTarjeta: {
+    width: '100%',
+    maxWidth: 380,
+    padding: 20,
+    gap: 12,
+    backgroundColor: colores.superficie,
+    borderRadius: 18,
+  },
+  modalTitulo: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: colores.textoTitulo,
+  },
+  modalTexto: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colores.texto,
+  },
+  modalBotones: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 12,
   },
 });

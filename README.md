@@ -316,4 +316,39 @@ Aplicado en este paso: `DemoNativos` monta su `<StatusBar>` y añade un
 **Comprobación:** en el móvil o emulador, activar «Ocultar barra de estado»
 hace desaparecer la barra superior; desactivarlo la recupera.
 
+### Paso 9.6 — `<Modal>`: ventana superpuesta
+
+El diálogo de la app: se dibuja **por encima de todo** el contenido.
+
+```jsx
+import { Modal } from 'react-native';
+
+<Modal
+  visible={modalVisible}
+  animationType="slide"          // 'slide' | 'fade' | 'none'
+  transparent                    // fondo transparente (para overlay propio)
+  onRequestClose={() => setModalVisible(false)} // botón físico atrás de Android
+>
+  <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.6)', justifyContent: 'center' }}>
+    <Text>Contenido del modal</Text>
+    <Button title="Cerrar" onPress={() => setModalVisible(false)} />
+  </View>
+</Modal>
+```
+
+* **`visible`** va atado a un estado: el Modal **no se cierra solo**, hay que
+  ponerlo a `false` desde un botón.
+* **`onRequestClose`** es obligatorio en Android para que el botón físico
+  «atrás» cierre el modal en lugar de salir de la pantalla.
+* `transparent` deja ver la pantalla de debajo; con `animationType` se elige
+  cómo aparece. `presentationStyle` permite pantalla completa en iOS.
+* En React Native no existe `<dialog>`; su equivalente es `<Modal>`.
+
+Aplicado en este paso: `DemoNativos` añade el botón «Abrir modal», un `<Modal
+transparent animationType="slide">` con tarjeta centrada y botones **Aceptar**
+y **Cerrar** (`<Button>`) que lo cierran, más `onRequestClose` para Android.
+
+**Comprobación:** en `/`, pulsar «Abrir modal» muestra la tarjeta superpuesta;
+«Aceptar» o «Cerrar» la ocultan; en Android el botón «atrás» también la cierra.
+
 <!-- siguiente-paso -->
