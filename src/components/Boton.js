@@ -7,10 +7,14 @@
  *     visual al pulsar;
  *   - `android_ripple` pinta la onda Material en Android;
  *   - `hitSlop` amplía la zona táctil sin agrandar el botón.
+ *
+ * En web el CSS global de `app/+html.js` añade hover, foco, active y el tamaño
+ * exacto de los botones de react-dam.
  */
 
 import { Pressable, Text, StyleSheet } from 'react-native';
 import { colores } from '../theme/colores';
+import { webData } from '../theme/web';
 
 /**
  * Botón con texto centrado y efecto visual al pulsarlo.
@@ -40,22 +44,24 @@ export default function Boton({ etiqueta, onPress, disabled = false, style }) {
         disabled && styles.botonDeshabilitado,
         style,
       ]}
+      {...webData('boton')}
     >
-      <Text style={styles.texto}>{etiqueta}</Text>
+      <Text style={styles.texto} {...webData('boton-texto')}>
+        {etiqueta}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   boton: {
-    minWidth: 46,
-    minHeight: 44,
-    paddingHorizontal: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colores.superficie,
     borderWidth: 1,
-    borderColor: colores.borde,
+    borderColor: colores.bordeFuerte,
     borderRadius: 999,
     overflow: 'hidden',
   },
@@ -67,8 +73,9 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   texto: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '600',
+    lineHeight: 16,
     color: colores.textoTitulo,
   },
 });

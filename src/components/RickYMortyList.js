@@ -1,20 +1,34 @@
 /**
  * @fileoverview Lista paginada de personajes de Rick y Morty.
  *
- * Port de `src/components/RickYMortyList.jsx` de react-dam. La web usaba
- * `useEffect` + `useState`; en React Native se pinta con `<FlatList>` y los
- * datos se piden con `useQuery` de TanStack Query (Tema 5): caché por
- * `queryKey`, reintentos automáticos y estados `isPending`/`isFetching`/`isError`.
- * Además, `useAppState` (Tema 6) vuelve a pedir la página actual al regresar a
- * primer plano.
+ * Port de `src/components/RickYMortyList.jsx` de react-dam. La interfaz es la
+ * misma del original: título, rejilla de tarjetas con los nombres, botones
+ * `Anterior`/`Siguiente` y el indicador `pagina: N`.
+ *
+ * Por dentro se mantienen las mejoras de los temas: los datos se piden con
+ * `useQuery` de TanStack Query (Tema 5: caché por `queryKey`, reintentos y
+ * estados `isPending`/`isFetching`/`isError`) y `useAppState` (Tema 6)
+ * vuelve a pedir la página actual al regresar a primer plano. Esa información
+ * de estado no se pinta para no añadir elementos que no existen en react-dam.
+ *
+ * En web la rejilla imita `grid-template-columns: repeat(auto-fill, minmax(180px, 1fr))`
+ * calculando columnas y ancho de cada tarjeta a partir del ancho disponible.
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import Boton from './Boton';
 import useAppState from '../customhooks/useAppState';
 import { colores } from '../theme/colores';
+import { fuenteMono } from '../theme/tipografia';
+import { webData } from '../theme/web';
+
+/** Separación entre tarjetas y columnas (12 px como en react-dam). */
+const HUECO = 12;
+
+/** Ancho mínimo de cada tarjeta en la rejilla original. */
+const ANCHO_MINIMO = 180;
 
 /**
  * URL de la API pública usada en react-dam.
@@ -39,6 +53,20 @@ async function pedirPersonajes(pagina) {
 }
 
 /**
+ * Calcula cuántas columnas caben según el ancho disponible: en escritorio
+ * replica `repeat(auto-fill, minmax(180px, 1fr))` y en móvil los mismos cortes
+ * que la hoja de estilos original (2 columnas hasta 440 px y 1 por debajo).
+ *
+ * @param {number} ancho - Ancho disponible de la lista.
+ * @returns {number} Número de columnas (al menos 1).
+ */
+function calcularColumnas(ancho) {
+  if (ancho <= 0 || ancho <= 440) return 1;
+  if (ancho <= 640) return 2;
+  return Math.max(1, Math.floor((ancho + HUECO) / (ANCHO_MINIMO + HUECO)));
+}
+
+/**
  * Lista de personajes con paginación anterior/siguiente y caché de consultas.
  *
  * @returns {JSX.Element} Lista virtualizada con controles de paginación.
@@ -47,18 +75,11 @@ export default function RickYMortyList() {
   // Paso 1: Página visible. Es el único estado local de navegación: los datos,
   // la carga y el error los gestiona TanStack Query.
   const [page, setPage] = useState(1);
+  const [ancho, setAncho] = useState(0);
 
   // Paso 2: `useQuery` lee de la caché identificada por `queryKey`. Cambiar
   // `page` crea una entrada nueva `['personajes', page]`.
-  const {
-    data,
-    isPending, // primera carga, aún sin datos
-    isFetching, // descargando (también al cambiar de página o reintentar)
-    isError,
-    error,
-    refetch, // fuerza una recarga
-    dataUpdatedAt, // marca de tiempo de los datos en caché
-  } = useQuery({
+  const { data, refetch } = useQuery({
     queryKey: ['personajes', page],
     queryFn: () => pedirPersonajes(page),
     staleTime: 5 * 60 * 1000, // esta consulta aguanta 5 minutos "fresca"
@@ -67,73 +88,74 @@ export default function RickYMortyList() {
   // Paso 3: Ciclo de vida (Tema 6). Al volver a primer plano (`active`) desde
   // otro estado se repite la consulta de la página actual con `refetch()`.
   const estadoApp = useAppState();
-  const [recarga, setRecarga] = useState(0);
   const estadoAnterior = useRef(estadoApp);
 
   useEffect(() => {
     if (estadoAnterior.current !== 'active' && estadoApp === 'active') {
-      setRecarga((valor) => valor + 1);
       refetch();
     }
     estadoAnterior.current = estadoApp;
   }, [estadoApp, refetch]);
 
   const items = data?.results ?? [];
-  const totalPaginas = data?.info?.pages ?? 1;
+  const columnas = calcularColumnas(ancho);
+  const anchoElemento =
+    ancho > 0 ? (ancho - HUECO * (columnas - 1)) / columnas : undefined;
 
-  return (
-    <View style={styles.contenedor}>
-      <Text style={styles.titulo}>Lista de elementos</Text>
-      <Text style={styles.estadoApp}>
-        AppState: {estadoApp} · recargas al volver: {recarga}
-      </Text>
+  // Paso 4: Cabecera de la lista con el título original.
+  const cabecera = (
+    <Text style={styles.titulo} {...webData('titulo-rick')}>
+      Lista de elementos
+    </Text>
+  );
 
-      {/* Paso 4: Estados de la consulta. */}
-      {isPending ? <ActivityIndicator size="large" color={colores.acento} /> : null}
-      {isError ? <Text style={styles.error}>{error.message}</Text> : null}
-      {isFetching && !isPending ? (
-        <Text style={styles.actualizando}>Actualizando…</Text>
-      ) : null}
-
-      {/* Paso 5: FlatList en lugar de <ul> + .map() */}
-      <FlatList
-        data={items}
-        keyExtractor={(item) => String(item.id)}
-        style={styles.lista}
-        contentContainerStyle={styles.listaContenido}
-        renderItem={({ item }) => (
-          <View style={styles.elemento}>
-            <Text style={styles.textoElemento}>{item.name}</Text>
-          </View>
-        )}
-      />
-
-      <View style={styles.paginacion}>
+  // Paso 5: Pie con los botones Anterior/Siguiente y el indicador de página.
+  const pie = (
+    <View style={styles.pie}>
+      <View style={styles.paginacion} {...webData('paginacion')}>
         <Boton
           etiqueta="Anterior"
           onPress={() => setPage((valor) => Math.max(1, valor - 1))}
-          disabled={page === 1 || isFetching}
+          disabled={page === 1}
         />
         <Boton
           etiqueta="Siguiente"
           onPress={() => setPage((valor) => valor + 1)}
-          disabled={isFetching || page >= totalPaginas}
         />
       </View>
+      <Text style={styles.pagina} {...webData('pagina')}>
+        pagina: {page}
+      </Text>
+    </View>
+  );
 
-      <View style={styles.estadoFila}>
-        <Text style={styles.pagina}>
-          pagina: {page} / {totalPaginas}
-        </Text>
-        <Boton etiqueta="Reintentar" onPress={refetch} />
-      </View>
-
-      {dataUpdatedAt ? (
-        <Text style={styles.cache}>
-          Datos de caché actualizados a las{' '}
-          {new Date(dataUpdatedAt).toLocaleTimeString()}
-        </Text>
-      ) : null}
+  return (
+    <View
+      style={styles.contenedor}
+      onLayout={(evento) => setAncho(evento.nativeEvent.layout.width)}
+    >
+      <FlatList
+        // Al cambiar de columnas hay que remontar la lista (requisito de FlatList).
+        key={`columnas-${columnas}`}
+        data={items}
+        keyExtractor={(item) => String(item.id)}
+        numColumns={columnas}
+        style={styles.lista}
+        contentContainerStyle={styles.listaContenido}
+        columnWrapperStyle={columnas > 1 ? styles.fila : undefined}
+        ListHeaderComponent={cabecera}
+        ListFooterComponent={pie}
+        renderItem={({ item }) => (
+          <View
+            style={[styles.elemento, anchoElemento ? { width: anchoElemento } : null]}
+            {...webData('elemento-rick')}
+          >
+            <Text style={styles.textoElemento} {...webData('elemento-rick-texto')}>
+              {item.name}
+            </Text>
+          </View>
+        )}
+      />
     </View>
   );
 }
@@ -142,74 +164,71 @@ const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
     width: '100%',
-    alignItems: 'center',
-  },
-  titulo: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colores.textoTitulo,
-    marginBottom: 4,
-  },
-  estadoApp: {
-    fontSize: 12,
-    color: colores.textoSecundario,
-    marginBottom: 10,
+    maxWidth: 880,
+    alignSelf: 'center',
   },
   lista: {
+    flex: 1,
     width: '100%',
-    maxWidth: 880,
   },
   listaContenido: {
-    gap: 8,
-    paddingBottom: 12,
+    width: '100%',
+  },
+  titulo: {
+    marginTop: 4,
+    marginBottom: 28,
+    fontSize: 42,
+    fontWeight: '600',
+    lineHeight: 46,
+    letterSpacing: -1,
+    color: colores.textoTitulo,
+    textAlign: 'center',
+  },
+  fila: {
+    gap: HUECO,
   },
   elemento: {
+    width: '100%',
+    marginBottom: HUECO,
     paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingLeft: 20,
+    paddingRight: 16,
     backgroundColor: colores.superficie,
     borderWidth: 1,
     borderColor: colores.borde,
     borderRadius: 12,
+    overflow: 'hidden',
   },
   textoElemento: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '500',
     color: colores.textoTitulo,
+    textAlign: 'left',
+  },
+  pie: {
+    width: '100%',
+    alignItems: 'center',
+    marginTop: 4,
+    paddingBottom: 12,
   },
   paginacion: {
     flexDirection: 'row',
-    gap: 8,
-    marginTop: 12,
-  },
-  estadoFila: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginTop: 12,
+    justifyContent: 'center',
   },
   pagina: {
+    marginTop: 18,
     paddingVertical: 6,
     paddingHorizontal: 14,
+    fontFamily: fuenteMono,
     fontSize: 13,
+    lineHeight: 21,
     color: colores.acentoFuerte,
     backgroundColor: colores.acentoSuave,
+    borderWidth: 1,
+    borderColor: colores.acentoBorde,
     borderRadius: 999,
     overflow: 'hidden',
-  },
-  cache: {
-    marginTop: 8,
-    fontSize: 12,
-    color: colores.textoSecundario,
-  },
-  actualizando: {
-    marginBottom: 6,
-    fontSize: 13,
-    color: colores.textoSecundario,
-  },
-  error: {
-    marginBottom: 10,
-    color: colores.peligro,
-    fontSize: 14,
     textAlign: 'center',
   },
 });

@@ -6,7 +6,6 @@
  * se sustituye por los `children` que le pasa cada pantalla de `app/`.
  */
 
-import { useEffect, useState } from 'react';
 import {
   Platform,
   ScrollView,
@@ -16,12 +15,13 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
-import { Link, router, usePathname } from 'expo-router';
+import { Link } from 'expo-router';
 // OJO: SafeAreaView se importa de react-native-safe-area-context, NO de
 // 'react-native' (esa versión está obsoleta y no tiene en cuenta el Android
 // edge-to-edge).
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colores } from '../theme/colores';
+import { webData } from '../theme/web';
 import { ENLACES_NAVEGACION } from '../data/navegacion';
 
 /**
@@ -31,6 +31,29 @@ import { ENLACES_NAVEGACION } from '../data/navegacion';
  * @type {Array<'top' | 'right' | 'bottom' | 'left'>}
  */
 const BORDES_SEGUROS = ['top', 'bottom'];
+
+/**
+ * Enlaces de la cabecera. En web se pintan en un `<View>` normal para que
+ * envuelvan en varias filas como el `<nav>` de react-dam; en móvil se
+ * deslizan en horizontal.
+ *
+ * @returns {JSX.Element} Lista de enlaces.
+ */
+function EnlacesNav() {
+  return ENLACES_NAVEGACION.map((enlace) => (
+    <Link key={enlace.href} href={enlace.href} asChild>
+      <Pressable
+        accessibilityRole="link"
+        style={styles.enlace}
+        {...webData('enlace-nav')}
+      >
+        <Text style={styles.textoEnlace} {...webData('enlace-texto')}>
+          {enlace.etiqueta}
+        </Text>
+      </Pressable>
+    </Link>
+  ));
+}
 
 /**
  * Marco común de todas las pantallas: cabecera, cuerpo con scroll y pie.
@@ -53,62 +76,48 @@ export default function MainLayout({
   refrescando = false,
   onRefrescar,
 }) {
-  // Paso 1: Ruta actual para resaltar el enlace activo en la navegación.
-  const rutaActual = usePathname();
-
-  // Paso 2: Solo mostramos el botón "Atrás" si hay historial (la Stack tiene
-  // pantallas previas). `router.canGoBack()` no se puede llamar durante el
-  // primer render (en el renderizado estático el router aún no existe), así
-  // que lo consultamos en un efecto cada vez que cambia la ruta.
-  const [puedeVolver, setPuedeVolver] = useState(false);
-  useEffect(() => {
-    setPuedeVolver(router.canGoBack());
-  }, [rutaActual]);
+  const enWeb = Platform.OS === 'web';
 
   return (
-    <SafeAreaView style={styles.contenedor} edges={BORDES_SEGUROS}>
-      {/* Cabecera: marca y botón de volver atrás */}
-      <View style={styles.cabecera}>
-        <View style={styles.filaMarca}>
-          <Link href="/" asChild>
-            <Pressable>
-              <Text style={styles.marca}>MyApp</Text>
-            </Pressable>
-          </Link>
-          {puedeVolver ? (
-            <Pressable accessibilityRole="button" onPress={() => router.back()}>
-              <Text style={styles.volver}>← Atrás</Text>
-            </Pressable>
-          ) : null}
-        </View>
+    <SafeAreaView
+      style={styles.contenedor}
+      edges={BORDES_SEGUROS}
+      {...webData('layout')}
+    >
+      {/* Cabecera: marca MyApp y navegación (como el <header> original) */}
+      <View style={styles.cabecera} {...webData('cabecera')}>
+        <Link href="/" asChild>
+          <Pressable
+            accessibilityRole="link"
+            style={styles.marcaEnlace}
+            {...webData('marca-enlace')}
+          >
+            <Text style={styles.marca} {...webData('marca')}>
+              MyApp
+            </Text>
+          </Pressable>
+        </Link>
 
-        {/* Navegación: en móvil se desliza en horizontal */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.nav}
-        >
-          {ENLACES_NAVEGACION.map((enlace) => {
-            const activo =
-              rutaActual === enlace.href ||
-              (enlace.href !== '/' && rutaActual.startsWith(enlace.href.replace(/\/\d+$/, '')));
-            return (
-              <Link key={enlace.href} href={enlace.href} asChild>
-                <Pressable style={styles.enlace}>
-                  <Text style={[styles.textoEnlace, activo && styles.textoEnlaceActivo]}>
-                    {enlace.etiqueta}
-                  </Text>
-                </Pressable>
-              </Link>
-            );
-          })}
-        </ScrollView>
+        {enWeb ? (
+          <View style={styles.nav} {...webData('nav')}>
+            <EnlacesNav />
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.nav}
+          >
+            <EnlacesNav />
+          </ScrollView>
+        )}
       </View>
 
       {/* Contenido de la pantalla actual */}
       {scroll ? (
         <ScrollView
-          contentContainerStyle={styles.contenido}
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContenido}
           // `handled`: un toque sobre un botón funciona con el teclado abierto
           // (no se gasta solo en cerrar el teclado).
           keyboardShouldPersistTaps="handled"
@@ -127,19 +136,34 @@ export default function MainLayout({
             ) : undefined
           }
         >
-          {titulo ? <Text style={styles.titulo}>{titulo}</Text> : null}
-          {children}
+          <View style={styles.main} {...webData('main')}>
+            {titulo ? (
+              <Text style={styles.titulo} {...webData('titulo-pagina')}>
+                {titulo}
+              </Text>
+            ) : null}
+            {children}
+          </View>
         </ScrollView>
       ) : (
-        <View style={[styles.contenido, styles.contenidoSinScroll]}>
-          {titulo ? <Text style={styles.titulo}>{titulo}</Text> : null}
+        <View
+          style={[styles.main, styles.mainSinScroll]}
+          {...webData('main')}
+        >
+          {titulo ? (
+            <Text style={styles.titulo} {...webData('titulo-pagina')}>
+              {titulo}
+            </Text>
+          ) : null}
           {children}
         </View>
       )}
 
       {/* Pie */}
-      <View style={styles.pie}>
-        <Text style={styles.textoPie}>Derechos reservados..</Text>
+      <View style={styles.pie} {...webData('pie')}>
+        <Text style={styles.textoPie} {...webData('pie-texto')}>
+          Derechos reservados..
+        </Text>
       </View>
     </SafeAreaView>
   );
@@ -148,70 +172,81 @@ export default function MainLayout({
 const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
-    backgroundColor: colores.fondo,
+    width: '100%',
+    backgroundColor:
+      Platform.OS === 'web' ? 'transparent' : colores.superficie,
   },
   cabecera: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 8,
+    paddingVertical: 10,
     backgroundColor: colores.superficie,
     borderBottomWidth: 1,
     borderBottomColor: colores.borde,
   },
-  filaMarca: {
+  marcaEnlace: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 6,
+    paddingVertical: 4,
+    paddingHorizontal: 2,
   },
   marca: {
     fontSize: 18,
     fontWeight: '700',
     color: colores.textoTitulo,
   },
-  volver: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colores.acentoFuerte,
-  },
   nav: {
-    gap: 4,
-    paddingVertical: 2,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 2,
   },
   enlace: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,
   },
   textoEnlace: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
     color: colores.texto,
   },
-  textoEnlaceActivo: {
-    color: colores.acentoFuerte,
-    fontWeight: '700',
+  scroll: {
+    flex: 1,
+    width: '100%',
   },
-  contenido: {
+  scrollContenido: {
     flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  main: {
+    flexGrow: 1,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
     paddingVertical: 28,
   },
-  contenidoSinScroll: {
+  mainSinScroll: {
     flex: 1,
+    flexGrow: 1,
     justifyContent: 'flex-start',
+    alignItems: 'center',
   },
   titulo: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '600',
     color: colores.textoTitulo,
     textAlign: 'center',
     marginBottom: 16,
   },
   pie: {
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 16,
     borderTopWidth: 1,
     borderTopColor: colores.borde,
@@ -219,8 +254,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   textoPie: {
-    fontSize: 13,
+    fontSize: 14,
     letterSpacing: 0.4,
     color: colores.textoSecundario,
+    textAlign: 'center',
   },
 });

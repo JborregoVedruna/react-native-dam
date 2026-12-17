@@ -10,6 +10,8 @@ import Boton from './Boton';
 import Tarjeta from './Tarjeta';
 import useCounter from '../customhooks/useCounter';
 import { colores } from '../theme/colores';
+import { fuenteMono } from '../theme/tipografia';
+import { webData } from '../theme/web';
 
 /**
  * Tarjeta con los botones -, + y reset gestionados por `useCounter`.
@@ -25,9 +27,11 @@ export default function ContadorCustom({ initialValue = 0 }) {
   return (
     <Tarjeta>
       <Boton etiqueta="-" onPress={decrement} />
-      <Text style={styles.valor}>Valor: {count}</Text>
+      <Text style={styles.valor} {...webData('valor')}>
+        Valor: {count}
+      </Text>
       <Boton etiqueta="+" onPress={increment} />
-      <Boton etiqueta="reset" onPress={reset} style={styles.reset} />
+      <Boton etiqueta="reset" onPress={reset} />
     </Tarjeta>
   );
 }
@@ -35,12 +39,14 @@ export default function ContadorCustom({ initialValue = 0 }) {
 const styles = StyleSheet.create({
   valor: {
     minWidth: 90,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
     textAlign: 'center',
-    fontSize: 20,
-    fontWeight: '700',
-    color: colores.textoTitulo,
-  },
-  reset: {
-    width: '100%',
+    fontFamily: fuenteMono,
+    fontSize: 24,
+    fontWeight: '600',
+    lineHeight: 38,
+    letterSpacing: -0.24,
+    color: colores.texto,
   },
 });

@@ -6,15 +6,15 @@
  */
 
 /**
- * Enlaces de la barra de navegación (el mismo menú que react-dam).
+ * Enlaces de la cabecera, con los mismos textos y orden que react-dam.
+ * El regreso al inicio se hace pulsando la marca "MyApp".
  *
  * @type {Array<{ href: string, etiqueta: string }>}
  */
 export const ENLACES_NAVEGACION = [
-  { href: '/', etiqueta: 'Inicio' },
   { href: '/contador', etiqueta: 'Contador' },
-  { href: '/rickymorty', etiqueta: 'Rick y Morty' },
-  { href: '/contadorglobal/1', etiqueta: 'Contador global 1' },
-  { href: '/contadorglobal/2', etiqueta: 'Contador global 2' },
-  { href: '/contadorcustom', etiqueta: 'Contador custom' },
+  { href: '/rickymorty', etiqueta: 'RickYMorty' },
+  { href: '/contadorglobal/1', etiqueta: 'Contador Global 1' },
+  { href: '/contadorglobal/2', etiqueta: 'Contador Global 2' },
+  { href: '/contadorcustom', etiqueta: 'Contador Custom' },
 ];

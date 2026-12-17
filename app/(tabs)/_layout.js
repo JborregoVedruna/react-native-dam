@@ -3,15 +3,16 @@
  *
  * Los paréntesis de `(tabs)` agrupan pantallas sin añadir nada a la URL:
  * `app/(tabs)/index.js` sigue siendo `/` y `app/(tabs)/contador/index.js` sigue
- * siendo `/contador`. Dentro se declara `<Tabs>`, que pinta la barra de
- * pestañas inferior para cambiar entre las secciones principales.
+ * siendo `/contador`. Dentro se declara `<Tabs>`, que en móvil pinta la barra
+ * de pestañas inferior. En web la barra se oculta para que la navegación sea
+ * solo la cabecera, igual que en react-dam.
  *
  * El `Stack` de la raíz (`app/_layout.js`) sigue envolviendo a estas pestañas,
  * así que las pantallas que no son pestaña (`/contadorglobal/:id`, 404) se
- * apilan encima con su botón de volver atrás.
+ * apilan encima.
  */
 
-import { Text } from 'react-native';
+import { Platform, Text } from 'react-native';
 import { Tabs } from 'expo-router';
 import { colores } from '../../src/theme/colores';
 
@@ -28,21 +29,26 @@ function IconoPestana({ icono, color }) {
 }
 
 /**
- * Barra de pestañas con Inicio, Contador, Custom y Rick y Morty.
+ * Pestañas Inicio, Contador, Custom y Rick y Morty (barra oculta en web).
  *
  * @returns {JSX.Element} Navegador Tabs.
  */
 export default function TabsLayout() {
+  const enWeb = Platform.OS === 'web';
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: 'transparent' },
         tabBarActiveTintColor: colores.acentoFuerte,
         tabBarInactiveTintColor: colores.textoSecundario,
-        tabBarStyle: {
-          backgroundColor: colores.superficie,
-          borderTopColor: colores.borde,
-        },
+        tabBarStyle: enWeb
+          ? { display: 'none' }
+          : {
+              backgroundColor: colores.superficie,
+              borderTopColor: colores.borde,
+            },
       }}
     >
       <Tabs.Screen

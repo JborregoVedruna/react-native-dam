@@ -1,6 +1,9 @@
 /**
  * @fileoverview Pantalla del contador con hook personalizado
- * (`app/contadorcustom.js`, ruta `/contadorcustom`).
+ * (`app/(tabs)/contadorcustom.js`, ruta `/contadorcustom`).
+ *
+ * Clon de la ruta `contadorcustom` de `MyRouter.jsx`: muestra directamente
+ * `<ContadorCustom/>`, sin título adicional.
  */
 
 import MainLayout from '../../src/layouts/MainLayout';
@@ -13,7 +16,7 @@ import ContadorCustom from '../../src/components/ContadorCustom';
  */
 export default function ContadorCustomPage() {
   return (
-    <MainLayout titulo="Contador custom">
+    <MainLayout>
       <ContadorCustom initialValue={0} />
     </MainLayout>
   );

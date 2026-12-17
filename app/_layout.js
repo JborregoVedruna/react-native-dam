@@ -9,8 +9,8 @@
  */
 
 import 'react-native-gesture-handler';
-import { StyleSheet } from 'react-native';
-import { Stack } from 'expo-router';
+import { Platform, StyleSheet } from 'react-native';
+import { Stack, ThemeProvider, DefaultTheme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
@@ -40,6 +40,25 @@ const clienteConsultas = new QueryClient({
 });
 
 /**
+ * Tema de navegación. En web el fondo es transparente para que se vea el marco
+ * blanco de `#root` sobre el fondo con degradados de react-dam.
+ *
+ * @type {typeof DefaultTheme}
+ */
+const temaNavegacion = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: colores.acento,
+    background: Platform.OS === 'web' ? 'transparent' : colores.fondo,
+    card: Platform.OS === 'web' ? 'transparent' : colores.superficie,
+    text: colores.textoTitulo,
+    border: colores.borde,
+    notification: colores.acento,
+  },
+};
+
+/**
  * Layout raíz: proveedores + pila de pantallas.
  *
  * @returns {JSX.Element} Árbol raíz de la aplicación.
@@ -57,25 +76,31 @@ export default function RootLayout() {
         <QueryClientProvider client={clienteConsultas}>
           {/* Paso 3: CountProvider comparte el contador global con todas las pantallas. */}
           <CountProvider>
-            <StatusBar style="dark" />
-            {/* Paso 4: Stack de Expo Router. La pantalla "(tabs)" agrupa las secciones
-                principales con barra de pestañas; el resto de rutas se apilan encima.
-                Cada pantalla dibuja su propia cabecera (MainLayout), por eso ocultamos
-                la cabecera nativa del Stack; aun así registramos cada pantalla con su
-                título por si se activa más adelante. */}
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colores.fondo },
-              }}
-            >
-              <Stack.Screen name="(tabs)" options={{ title: 'Inicio' }} />
-              <Stack.Screen
-                name="contadorglobal/[id]"
-                options={{ title: 'Contador global' }}
-              />
-              <Stack.Screen name="+not-found" options={{ title: 'Página no encontrada' }} />
-            </Stack>
+            <ThemeProvider value={temaNavegacion}>
+              <StatusBar style="dark" />
+              {/* Paso 4: Stack de Expo Router. La pantalla "(tabs)" agrupa las secciones
+                  principales; el resto de rutas se apilan encima. Cada pantalla dibuja su
+                  propia cabecera (MainLayout), por eso ocultamos la cabecera nativa. */}
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: {
+                    backgroundColor:
+                      Platform.OS === 'web' ? 'transparent' : colores.fondo,
+                  },
+                }}
+              >
+                <Stack.Screen name="(tabs)" options={{ title: 'Inicio' }} />
+                <Stack.Screen
+                  name="contadorglobal/[id]"
+                  options={{ title: 'Contador global' }}
+                />
+                <Stack.Screen
+                  name="+not-found"
+                  options={{ title: 'Página no encontrada' }}
+                />
+              </Stack>
+            </ThemeProvider>
           </CountProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

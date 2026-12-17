@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -20,6 +20,8 @@ import Animated, {
 import Boton from './Boton';
 import Tarjeta from './Tarjeta';
 import { colores } from '../theme/colores';
+import { fuenteMono } from '../theme/tipografia';
+import { webData } from '../theme/web';
 
 /**
  * Tarjeta con un contador y botones para incrementar (y opcionalmente decrementar).
@@ -66,16 +68,20 @@ export default function Contador({ children, withDec = false, initialValue = 0 }
   // Paso 5: Color del valor según sea par (verde) o impar (rojo).
   const color = count % 2 === 0 ? colores.exito : colores.peligro;
 
-  // Paso 3: `<View>` actúa de contenedor (antes `<div>`) y `<Text>` de texto (antes `<span>`).
+  // Paso 6: `<View>` actúa de contenedor (antes `<div>`) y `<Text>` de texto
+  // (antes `<span>`); el botón `+` siempre está y `-` solo con `withDec`.
   return (
     <Tarjeta>
-      {children ? <View style={styles.hijos}>{children}</View> : null}
+      {children}
 
       {withDec ? (
         <Boton etiqueta="-" onPress={() => setCount((valor) => valor - 1)} />
       ) : null}
 
-      <Animated.Text style={[styles.valor, { color }, estiloAnimado]}>
+      <Animated.Text
+        style={[styles.valor, { color }, estiloAnimado]}
+        {...webData('valor')}
+      >
         Valor: {count}
       </Animated.Text>
 
@@ -85,15 +91,15 @@ export default function Contador({ children, withDec = false, initialValue = 0 }
 }
 
 const styles = StyleSheet.create({
-  hijos: {
-    width: '100%',
-    marginBottom: 6,
-    alignItems: 'center',
-  },
   valor: {
     minWidth: 90,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
     textAlign: 'center',
-    fontSize: 20,
-    fontWeight: '700',
+    fontFamily: fuenteMono,
+    fontSize: 24,
+    fontWeight: '600',
+    lineHeight: 38,
+    letterSpacing: -0.24,
   },
 });

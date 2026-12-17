@@ -3,7 +3,8 @@
  *
  * Port de `src/components/ContadorGlobal.jsx` de react-dam: dos instancias en
  * pantallas distintas comparten el mismo valor porque lo guarda el Provider,
- * que además lo persiste en AsyncStorage (Tema 4).
+ * que además lo persiste en AsyncStorage (Tema 4). La interfaz visible es la
+ * del original: botones -, valor y +.
  */
 
 import { Text, StyleSheet } from 'react-native';
@@ -11,36 +12,27 @@ import Boton from './Boton';
 import Tarjeta from './Tarjeta';
 import useCount from '../customhooks/useCount';
 import { colores } from '../theme/colores';
+import { fuenteMono } from '../theme/tipografia';
+import { webData } from '../theme/web';
 
 /**
- * Tarjeta con el contador global, los botones - y + y el de reiniciar.
+ * Tarjeta con el contador global y los botones - y +.
  *
  * @returns {JSX.Element} Tarjeta del contador global.
  */
 export default function ContadorGlobal() {
   // Paso 1: `useCount` encapsula `useContext(CountContext)` y avisa si se usa
-  // fuera del Provider. `reiniciar` borra también el valor guardado.
-  const { count, setCount, reiniciar, cargando } = useCount();
-
-  // Paso 2: Mientras se lee AsyncStorage se muestra un aviso (evita parpadeos).
-  if (cargando) {
-    return (
-      <Tarjeta>
-        <Text style={styles.cargando}>Cargando contador guardado…</Text>
-      </Tarjeta>
-    );
-  }
+  // fuera del Provider. Mientras AsyncStorage carga se mantiene el 0 inicial
+  // sin añadir elementos que no existan en react-dam.
+  const { count, setCount } = useCount();
 
   return (
     <Tarjeta>
       <Boton etiqueta="-" onPress={() => setCount((valor) => valor - 1)} />
-      <Text style={styles.valor}>Valor: {count}</Text>
+      <Text style={styles.valor} {...webData('valor')}>
+        Valor: {count}
+      </Text>
       <Boton etiqueta="+" onPress={() => setCount((valor) => valor + 1)} />
-      <Boton
-        etiqueta="Reiniciar y borrar guardado"
-        onPress={reiniciar}
-        style={styles.reiniciar}
-      />
     </Tarjeta>
   );
 }
@@ -48,17 +40,14 @@ export default function ContadorGlobal() {
 const styles = StyleSheet.create({
   valor: {
     minWidth: 90,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
     textAlign: 'center',
-    fontSize: 20,
-    fontWeight: '700',
-    color: colores.textoTitulo,
-  },
-  reiniciar: {
-    width: '100%',
-  },
-  cargando: {
-    fontSize: 15,
-    color: colores.textoSecundario,
-    textAlign: 'center',
+    fontFamily: fuenteMono,
+    fontSize: 24,
+    fontWeight: '600',
+    lineHeight: 38,
+    letterSpacing: -0.24,
+    color: colores.texto,
   },
 });

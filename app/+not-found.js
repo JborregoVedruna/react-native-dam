@@ -2,49 +2,46 @@
  * @fileoverview Pantalla 404 (`app/+not-found.js`).
  *
  * Expo Router usa `+not-found` para cualquier URL que no coincide con ninguna
- * ruta, igual que la entrada `path: '*'` de react-dam.
+ * ruta, igual que la entrada `path: '*'` de react-dam. Solo muestra el título
+ * de error dentro de la tarjeta grande, como `NotFoundPage.jsx`.
  */
 
-import { Pressable, Text, StyleSheet } from 'react-native';
-import { Link } from 'expo-router';
+import { Text, StyleSheet } from 'react-native';
 import MainLayout from '../src/layouts/MainLayout';
 import { colores } from '../src/theme/colores';
+import { webData } from '../src/theme/web';
 
 /**
- * Ruta comodín: mensaje de error 404 y enlace a la portada.
+ * Ruta comodín: mensaje de error 404.
  *
  * @returns {JSX.Element} Pantalla 404.
  */
 export default function NotFoundPage() {
   return (
     <MainLayout>
-      <Text style={styles.titulo}>ERROR 404</Text>
-      <Text style={styles.texto}>La ruta que buscas no existe.</Text>
-      <Link href="/" asChild>
-        <Pressable>
-          <Text style={styles.enlace}>Volver al inicio</Text>
-        </Pressable>
-      </Link>
+      <Text style={styles.titulo} {...webData('hero')}>
+        ERROR 404
+      </Text>
     </MainLayout>
   );
 }
 
 const styles = StyleSheet.create({
   titulo: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: colores.textoTitulo,
-    marginBottom: 8,
-  },
-  texto: {
-    fontSize: 15,
-    color: colores.textoSecundario,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  enlace: {
-    fontSize: 15,
+    width: '100%',
+    maxWidth: 660,
+    paddingVertical: 36,
+    paddingHorizontal: 32,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    backgroundColor: colores.superficie,
+    overflow: 'hidden',
+    fontSize: 28,
+    lineHeight: 36,
     fontWeight: '600',
-    color: colores.acentoFuerte,
+    letterSpacing: -0.5,
+    color: colores.textoTitulo,
+    textAlign: 'center',
   },
 });

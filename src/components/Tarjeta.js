@@ -4,10 +4,14 @@
  * Sustituye al `<div style={{border: 'solid 1px black'}}>` que repetían los
  * contadores de react-dam. En React Native el contenedor universal es `<View>`
  * (ya trae `display: 'flex'` y, en móvil, `flexDirection: 'column'`).
+ *
+ * En web el CSS global de `app/+html.js` aplica el degradado, la sombra, el
+ * hover y los tamaños responsive de `main div[style]` de react-dam.
  */
 
 import { View, StyleSheet } from 'react-native';
 import { colores } from '../theme/colores';
+import { webData } from '../theme/web';
 
 /**
  * Caja con borde redondeado que centra su contenido en fila.
@@ -18,7 +22,11 @@ import { colores } from '../theme/colores';
  * @returns {JSX.Element} Contenedor con estilo de tarjeta.
  */
 export default function Tarjeta({ children, style }) {
-  return <View style={[styles.tarjeta, style]}>{children}</View>;
+  return (
+    <View style={[styles.tarjeta, style]} {...webData('tarjeta')}>
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -29,6 +37,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     maxWidth: 460,
+    marginVertical: 22,
     paddingVertical: 18,
     paddingHorizontal: 22,
     backgroundColor: colores.superficie,
