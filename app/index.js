@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import MainLayout from '../src/layouts/MainLayout';
 import InfoAreaSegura from '../src/components/InfoAreaSegura';
+import useAppState from '../src/customhooks/useAppState';
 import { colores } from '../src/theme/colores';
 
 /**
@@ -46,6 +47,9 @@ export default function Home() {
   // Paso 1: Estado del apunte escrito en el TextInput.
   const [apunte, setApunte] = useState('');
 
+  // Paso 1b: Estado del ciclo de vida de la app ('active', 'background'...).
+  const estadoApp = useAppState();
+
   return (
     // Paso 2: KeyboardAvoidingView reduce su altura/desplaza el contenido
     // cuando aparece el teclado. En Expo (Android edge-to-edge) se recomienda
@@ -59,8 +63,11 @@ export default function Home() {
           Clon de react-dam hecho con React Native y Expo Router.
         </Text>
 
-        {/* Paso 3: Platform.OS permite adaptar textos o comportamientos. */}
-        <Text style={styles.plataforma}>Plataforma actual: {Platform.OS}</Text>
+        {/* Paso 3: Platform.OS permite adaptar textos o comportamientos;
+            useAppState muestra si la app está en primer plano. */}
+        <Text style={styles.plataforma}>
+          Plataforma actual: {Platform.OS} · AppState: {estadoApp}
+        </Text>
 
         {/* Paso 4: Campo de texto + cierre explícito del teclado. */}
         <View style={[styles.caja, ESTILOS_PLATAFORMA]}>

@@ -297,4 +297,50 @@ Aplicado en este paso:
 completo; el botón «Cerrar teclado» y la tecla Done lo ocultan; en web la etiqueta
 muestra «Plataforma actual: web».
 
+### Paso 6.4 — Ciclo de vida con `AppState`
+
+En el móvil, cambiar de aplicación **no cierra la app**: la congela en segundo
+plano. Para guardar borradores, pausar audio o refrescar datos al volver se usa
+`AppState`:
+
+```js
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
+
+useEffect(() => {
+  const suscripcion = AppState.addEventListener('change', (estado) => {
+    if (estado === 'active') {
+      console.log('El usuario volvió a la app');
+    }
+  });
+
+  return () => suscripcion.remove(); // limpiar el listener al desmontar
+}, []);
+```
+
+* `AppState.currentState` es el estado actual: `'active'` (primer plano),
+  `'background'` (segundo plano) o `'inactive'` (transición, p. ej. al abrir
+  el centro de control en iOS).
+* `addEventListener('change', callback)` devuelve una **suscripción**;
+  hay que llamar a `suscripcion.remove()` en el `return` del `useEffect` para
+  no dejar listeners colgando ni provocar fugas de memoria.
+* Al volver a `'active'` es el momento típico para `refetch()` de Query,
+  `invalidateQueries` o releer AsyncStorage.
+
+Aplicado en este paso:
+
+* `src/customhooks/useAppState.js`: hook que encapsula la suscripción a
+  `AppState` y devuelve el estado actual limpio de listeners.
+* `app/index.js`: muestra «AppState: active» junto a la plataforma.
+* `src/components/RickYMortyList.js`: cuando la app pasa a `'active'` (y antes
+  no lo estaba, usando una ref con el estado anterior) incrementa `recarga`,
+  que forma parte de las dependencias del `useEffect` de carga, de modo que
+  se vuelve a pedir la página actual al regresar a la app. Se muestra
+  «AppState: … · recargas al volver: N».
+
+**Comprobación:** en el móvil, abre la app en `/rickymorty` (recargas: 0),
+cambia a otra aplicación y vuelve: `AppState` pasa por `background`/`inactive`
+y al volver a `active` el contador «recargas al volver» sube a 1 y la lista se
+vuelve a pedir. En web el estado se queda en `active`.
+
 <!-- siguiente-paso -->

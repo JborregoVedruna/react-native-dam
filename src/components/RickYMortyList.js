@@ -6,9 +6,10 @@
  * `<FlatList>`, que virtualiza y solo monta los elementos visibles.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
 import Boton from './Boton';
+import useAppState from '../customhooks/useAppState';
 import { colores } from '../theme/colores';
 
 /**
@@ -31,7 +32,22 @@ export default function RickYMortyList() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
-  // Paso 2: Cada vez que cambia la página se vuelve a pedir la lista.
+  // Paso 2: Ciclo de vida (Tema 6). `useAppState` avisa de los cambios entre
+  // 'active', 'background' e 'inactive'. Cuando la app vuelve a primer plano
+  // se incrementa `recarga` para repetir la petición de la página actual.
+  const estadoApp = useAppState();
+  const [recarga, setRecarga] = useState(0);
+  const estadoAnterior = useRef(estadoApp);
+
+  useEffect(() => {
+    if (estadoAnterior.current !== 'active' && estadoApp === 'active') {
+      setRecarga((valor) => valor + 1);
+    }
+    estadoAnterior.current = estadoApp;
+  }, [estadoApp]);
+
+  // Paso 3: Cada vez que cambia la página (o se recarga al volver a la app) se
+  // vuelve a pedir la lista.
   useEffect(() => {
     // `cancelado` evita aplicar la respuesta de una petición antigua.
     let cancelado = false;
@@ -62,11 +78,14 @@ export default function RickYMortyList() {
     return () => {
       cancelado = true;
     };
-  }, [page]);
+  }, [page, recarga]);
 
   return (
     <View style={styles.contenedor}>
       <Text style={styles.titulo}>Lista de elementos</Text>
+      <Text style={styles.estadoApp}>
+        AppState: {estadoApp} · recargas al volver: {recarga}
+      </Text>
 
       {cargando ? <ActivityIndicator size="large" color={colores.acento} /> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -112,7 +131,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     color: colores.textoTitulo,
-    marginBottom: 12,
+    marginBottom: 4,
+  },
+  estadoApp: {
+    fontSize: 12,
+    color: colores.textoSecundario,
+    marginBottom: 10,
   },
   lista: {
     width: '100%',
