@@ -8,9 +8,12 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.jborregovedruna.reactnativedam"
     },
     "android": {
+      "package": "com.jborregovedruna.reactnativedam",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -23,9 +26,13 @@
       "output": "static",
       "bundler": "metro"
     },
+    "experiments": {
+      "baseUrl": "/react-native-dam"
+    },
     "plugins": [
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-secure-store"
     ]
   }
 }
