@@ -167,11 +167,62 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-1` | Navegación con Expo Router | pendiente |
 | `tema-2` | Componentes nativos | pendiente |
 | `tema-3` | Estilos y Flexbox | pendiente |
-| `tema-4` | Persistencia local | pendiente |
+| `tema-4` | Persistencia local | ✅ en la rama `tema-4` |
 | `tema-5` | TanStack Query | pendiente |
 | `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
 | `tema-9` | Componentes extra, animaciones y gestos | pendiente |
+
+---
+
+## Tema 4: Persistencia local (AsyncStorage, SecureStore y useContext)
+
+### Paso 4.1 — AsyncStorage: el `localStorage` del móvil
+
+En React Native **no existe `window.localStorage`**. El equivalente es
+`@react-native-async-storage/async-storage`, un almacén clave-valor del
+dispositivo:
+
+```bash
+npx expo install @react-native-async-storage/async-storage
+```
+
+| `localStorage` (web) | `AsyncStorage` (móvil) |
+| :--- | :--- |
+| Síncrono: `localStorage.getItem('k')` | Asíncrono: `await AsyncStorage.getItem('k')` |
+| Devuelve `string \| null` | Devuelve `Promise<string \| null>` |
+| `setItem`, `removeItem`, `clear` | `setItem`, `removeItem`, `clear` (todos Promise) |
+| Solo strings | Solo strings: usa `JSON.stringify`/`JSON.parse` |
+
+Detalles importantes:
+
+* **Todo es asíncrono**: usa `async/await` (o `.then()`) y envuelve las
+  llamadas en `try/catch`; el almacenamiento puede fallar (disco lleno, permisos).
+* **Solo guarda strings**: un número se guarda con `String(valor)` y se
+  recupera con `Number(valor)`; un objeto, con `JSON.stringify`/`JSON.parse`.
+* **No cifra**: sirve para progreso, preferencias y apuntes; nunca para
+  contraseñas ni tokens.
+* Usa **claves con prefijo propio** (aquí `@react_native_dam/…`) para no chocar
+  con otros datos.
+* Funciona también en web (react-native-web usa IndexedDB/localStorage por
+  debajo), así que `npm run build:web` sigue funcionando.
+
+Aplicado en este paso: se ha instalado la librería y se ha creado
+`src/storage/contadorStorage.js` con tres funciones (`leerContador`,
+`guardarContador`, `borrarContador`), la clave `@react_native_dam/contador` y
+`try/catch` en cada operación. El módulo se conecta al contador global en el
+paso 4.5.
+
+```js
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+await AsyncStorage.setItem('@react_native_dam/contador', String(3));
+const valor = await AsyncStorage.getItem('@react_native_dam/contador'); // '3'
+await AsyncStorage.removeItem('@react_native_dam/contador');
+```
+
+**Comprobación:** `npm ls @react-native-async-storage/async-storage` muestra la
+versión instalada y `npm run build:web` sigue compilando.
 
 <!-- siguiente-paso -->
