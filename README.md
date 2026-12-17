@@ -371,4 +371,56 @@ navega por `/contador`, `/rickymorty` (necesita internet para la API) y
 `/contadorglobal/1`. En *Ajustes → Aplicaciones → react-native-dam* se ve el
 `package` `com.jborregovedruna.reactnativedam`.
 
+### Paso 7.6 (OPTIONAL) — Publicar en tiendas y actualizaciones OTA con EAS
+
+Publicar en Google Play o App Store es opcional: para probar el APK en tus
+dispositivos basta el paso 7.5. Si quieres distribuir la app al público, EAS
+(Expo Application Services) compila en la nube de Expo —sin necesidad de Mac
+para iOS— y gestiona las credenciales de firma.
+
+```bash
+npx eas-cli@latest login              # cuenta gratuita de Expo
+npx eas-cli@latest build:configure    # crea/actualiza eas.json
+```
+
+Perfiles de `eas.json` incluidos en este repositorio:
+
+| Perfil | Qué genera | Uso |
+| :--- | :--- | :--- |
+| `development` | Development Client (`developmentClient: true`, `distribution: "internal"`). | Desarrollo con módulos nativos propios. |
+| `preview` | APK instalable (`android.buildType: "apk"`, distribución interna). | Compartir con testers por enlace/QR. |
+| `production` | App Bundle `.aab` (Android) y `.ipa` (iOS), con `autoIncrement`. | Publicar en Google Play / App Store. |
+
+```bash
+# Compilar en la nube (o --local para hacerlo en tu máquina)
+npx eas-cli@latest build --platform android --profile preview
+npx eas-cli@latest build --platform all --profile production
+
+# Enviar a las tiendas
+npx eas-cli@latest submit --platform android --profile production
+npx eas-cli@latest submit --platform ios --profile production
+
+# Actualizaciones OTA de JavaScript y assets (sin reinstalar ni pasar tienda)
+npx eas-cli@latest update --branch production --message "Corrección de apuntes"
+```
+
+* `eas submit` a Google Play necesita una cuenta de Google Play Console y el
+  `.aab`; a App Store Connect, una cuenta de Apple Developer.
+* **EAS Update** cambia solo el JavaScript y los recursos: mientras no se añada
+  o cambie código nativo, la actualización llega sin reinstalar. Requiere
+  `expo-updates` (no instalado aquí).
+* `eas build --platform android --profile preview --local` requiere
+  `eas-cli` y el SDK/NDK; está soportado oficialmente en Linux y macOS (en
+  Windows, mediante WSL).
+
+**Por qué no se ha ejecutado en este proyecto:** requiere una cuenta de Expo
+(`eas login`), credenciales de Google Play/Apple Developer para publicar y
+subir los binarios a los servicios de Expo. El archivo `eas.json` queda
+preparado para cuando se quiera dar el salto a las tiendas; el flujo local del
+tema (pasos 7.1 a 7.5) ya permite instalar el APK en cualquier móvil Android.
+
+**Comprobación:** `eas.json` es JSON válido y `npx eas-cli@latest build:configure`
+no necesita cambios; tras `eas build` aparecen los enlaces de descarga del APK
+(`preview`) o del `.aab`/`.ipa` (`production`).
+
 <!-- siguiente-paso -->
