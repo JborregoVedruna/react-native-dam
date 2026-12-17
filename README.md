@@ -168,7 +168,7 @@ Rutas que deben funcionar: `/`, `/contador`, `/contadorcustom`,
 | `tema-2` | Componentes nativos | ✅ en la rama `tema-2` |
 | `tema-3` | Estilos y Flexbox | ✅ en la rama `tema-3` |
 | `tema-4` | Persistencia local | ✅ en la rama `tema-4` |
-| `tema-5` | TanStack Query | pendiente |
+| `tema-5` | TanStack Query | ✅ en la rama `tema-5` |
 | `tema-6` | Área segura, teclado y ciclo de vida | pendiente |
 | `tema-7` | Compilar el APK | pendiente |
 | `tema-8` | Despliegue en GitHub Pages | pendiente |
@@ -1099,5 +1099,245 @@ El mismo patrón se aplica a una sesión cambiando `AsyncStorage` por
 **Comprobación:** en `/contadorglobal/1` pulsa `+` varias veces, recarga la
 página o cierra y reabre la app: el valor se conserva. Pulsa «Reiniciar y
 borrar guardado» y recarga: vuelve a 0.
+
+---
+
+## Tema 5: TanStack Query (React Query)
+
+### Paso 5.1 — El problema de pedir datos a mano
+
+Antes de instalar nada conviene ver qué se hace hoy en
+`src/components/RickYMortyList.js` (en `master`), donde la petición a la API se
+gestiona con `useEffect` + `useState`:
+
+```js
+const [items, setItems] = useState([]);
+const [page, setPage] = useState(1);
+const [cargando, setCargando] = useState(true);
+const [error, setError] = useState(null);
+
+useEffect(() => {
+  let cancelado = false;
+  async function cargar() {
+    try {
+      setCargando(true);
+      setError(null);
+      const respuesta = await fetch(urlPagina(page));
+      if (!respuesta.ok) throw new Error(`La API respondió con ${respuesta.status}`);
+      const json = await respuesta.json();
+      if (!cancelado) setItems(json.results ?? []);
+    } catch (fallo) {
+      if (!cancelado) { setItems([]); setError(fallo.message); }
+    } finally {
+      if (!cancelado) setCargando(false);
+    }
+  }
+  cargar();
+  return () => { cancelado = true; };
+}, [page]);
+```
+
+Este enfoque funciona, pero obliga a gestionar a mano:
+
+* **Tres estados** por cada petición (`data`, `cargando`, `error`) y sus
+  combinaciones.
+* **Condiciones de carrera** si se cambia de página rápido (la petición vieja
+  puede llegar después que la nueva; por eso la bandera `cancelado`).
+* **Caché**: al ir a otra pantalla y volver se pierde todo y se vuelve a pedir.
+* **Reintentos** y **refresco** al volver a la pantalla: hay que programarlos.
+* **Peticiones duplicadas** si dos componentes piden lo mismo a la vez.
+
+TanStack Query (React Query) resuelve ese trabajo con una caché compartida
+por `queryKey`, reintentos automáticos y estados listos para pintar. No
+sustituye a React: sigue siendo un hook, pero se encarga del **estado de
+servidor**.
+
+En este paso no se toca código: el `useEffect` de `RickYMortyList` es el punto
+de partida que se sustituirá en los pasos 5.2 y 5.3.
+
+**Comprobación:** abre `/rickymorty`, cambia de página y observa que sin caché
+cada vuelta a la pantalla empieza con el indicador de carga.
+
+### Paso 5.2 — `QueryClient` y `QueryClientProvider` en la raíz
+
+```bash
+npx expo install @tanstack/react-query
+```
+
+Igual que la app se envuelve con `CountProvider`, para usar TanStack Query hay
+que envolver **todo el árbol** (la navegación incluida) con
+`QueryClientProvider` y pasarle un `QueryClient`.
+
+```jsx
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+// Fuera del componente: se crea una sola vez para toda la vida de la app.
+const clienteConsultas = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,                    // reintentos automáticos si falla la red
+      staleTime: 60 * 1000,        // 1 minuto de datos "frescos" en caché
+      refetchOnWindowFocus: false, // no recargar al volver a la pestaña (web)
+    },
+  },
+});
+
+<QueryClientProvider client={clienteConsultas}>
+  <CountProvider>
+    <Stack ... />
+  </CountProvider>
+</QueryClientProvider>
+```
+
+Puntos clave:
+
+* **`new QueryClient(...)` nunca dentro del componente**: si se creara en cada
+  render, la caché se reiniciaría constantemente y no serviría de nada.
+* `QueryClientProvider` se monta en `app/_layout.js` para que las pantallas y
+  el Stack compartan la misma caché.
+* Los `defaultOptions` fijan valores para todas las consultas; cada `useQuery`
+  puede sobrescribirlos.
+
+Aplicado en este paso: instalada la librería y configurado
+`app/_layout.js` con el `clienteConsultas` a nivel de módulo y el
+`QueryClientProvider` envolviendo a `CountProvider` y al `Stack`.
+
+**Comprobación:** `npm run build:web` y `npm ls @tanstack/react-query`
+terminan sin errores.
+
+### Paso 5.3 — `useQuery`: leer datos de una API
+
+`useQuery` recibe un objeto con:
+
+* **`queryKey`**: array que identifica la entrada en caché. Dos componentes con
+  la misma clave comparten datos al instante; si cambia algún elemento de la
+  clave (`['personajes', page]`), se considera otra consulta.
+* **`queryFn`**: función que devuelve una Promesa (aquí `fetch` + `json()`).
+  Debe lanzar error si la respuesta no es `ok` para que Query lo detecte.
+* Opciones como `staleTime` (cuánto tiempo los datos se consideran frescos),
+  `retry` o `enabled`.
+
+Devuelve un objeto con todo lo necesario para pintar:
+
+| Propiedad | Significado |
+| :--- | :--- |
+| `data` | Última respuesta correcta (o `undefined`). |
+| `isPending` | Primera carga y aún no hay datos: pinta el *spinner*. |
+| `isFetching` | Hay una descarga en curso, aunque ya haya datos en caché. |
+| `isError` / `error` | La petición falló (tras los reintentos) y el motivo. |
+| `refetch()` | Fuerza una nueva petición. |
+| `dataUpdatedAt` | Momento en que se actualizaron los datos en caché. |
+
+Aplicado en este paso: `src/components/RickYMortyList.js` ya no usa
+`useEffect` ni los estados `items`/`cargando`/`error` (y desaparece la bandera
+`cancelado`, porque Query descarta respuestas de consultas anteriores). Ahora:
+
+```js
+const { data, isPending, isFetching, isError, error, refetch } = useQuery({
+  queryKey: ['personajes', page],
+  queryFn: () => pedirPersonajes(page),
+  staleTime: 5 * 60 * 1000,
+});
+```
+
+* `pedirPersonajes(page)` lanza error si `respuesta.ok` es `false`.
+* Mientras `isPending` se ve el `ActivityIndicator`; si `isFetching` y ya había
+  datos se ve «Actualizando…».
+* Si `isError`, se muestra el mensaje y el botón «Reintentar» llama a
+  `refetch`.
+* Los botones Anterior/Siguiente se deshabilitan mientras `isFetching` y el de
+  Siguiente también en la última página (`data.info.pages`).
+* La tarjeta muestra la página actual (`pagina: X / total`) y la hora de los
+  datos en caché (`dataUpdatedAt`).
+
+Al volver a una página ya visitada hace menos de 5 minutos, los datos salen
+de la caché al instante y no se repite la petición a la API.
+
+**Comprobación:** en `/rickymorty` cambiar de página y volver a una ya vista
+muestra los personajes sin spinner; cortando la red aparece el mensaje de
+error y «Reintentar» vuelve a pedir los datos.
+
+### Paso 5.4 — `useMutation`: crear, modificar o borrar datos
+
+Para operaciones de escritura (`POST`, `PUT`, `PATCH`, `DELETE`) se usa
+`useMutation`:
+
+```js
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+const queryClient = useQueryClient();
+
+const crearTema = useMutation({
+  mutationFn: (nuevoTema) =>
+    fetch('/api/temario', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(nuevoTema),
+    }).then((r) => {
+      if (!r.ok) throw new Error('No se pudo guardar');
+      return r.json();
+    }),
+  onSuccess: () => {
+    // Marca la caché como obsoleta: los useQuery activos se refrescan solos.
+    queryClient.invalidateQueries({ queryKey: ['temario'] });
+  },
+  onMutate: async (nuevoTema) => {
+    // Opción optimista: actualiza la caché antes de que responda el servidor.
+    await queryClient.cancelQueries({ queryKey: ['temario'] });
+  },
+});
+
+// En la interfaz: crearTema.mutate(datos) o await crearTema.mutateAsync(datos)
+// Estados: crearTema.isPending, crearTema.isError, crearTema.isSuccess
+```
+
+* `mutate` no devuelve Promesa; `mutateAsync` sí y permite `try/catch`.
+* Lo habitual al terminar con éxito es llamar a
+  `queryClient.invalidateQueries({ queryKey: [...] })` para que las listas se
+  vuelvan a pedir.
+* La actualización optimista (`onMutate` + `onError` para revertir) hace que
+  la interfaz responda antes que el servidor.
+
+**Por qué no se ha implementado en este clon:** la única API que usa la app es
+la de Rick y Morty (`rickandmortyapi.com`), que es pública y **de solo
+lectura**: no acepta `POST`, `PUT` ni `DELETE` sin autenticación y no hay
+ningún recurso propio que crear. El contador global se persiste en el
+dispositivo con AsyncStorage (tema 4), no en un servidor. Por eso aquí solo se
+usa `useQuery`; `useMutation` quedaría para una API con escritura (por ejemplo
+un backend propio de apuntes), con el patrón de arriba.
+
+**Comprobación:** no hay cambios de código; `npm run build:web` sigue igual y
+en `/rickymorty` las consultas funcionan con `useQuery`.
+
+### Paso 5.5 — Cuándo usar cada herramienta
+
+| Herramienta | Qué guarda | ¿Sobrevive al cierre? | ¿Compartida entre pantallas? | Ejemplo en este clon |
+| :--- | :--- | :--- | :--- | :--- |
+| `useState` | Estado local de un componente. | ❌ | ❌ | Valor de `Contador` o página actual de `RickYMortyList`. |
+| `useContext` | Estado de interfaz/global en memoria. | ❌ | ✅ | Contador global (`CountProvider` + `useCount`). |
+| `AsyncStorage` | Datos locales persistidos (clave-valor, sin cifrar). | ✅ | ✅ (al leerlos) | Contador global guardado entre sesiones (tema 4). |
+| `SecureStore` | Secretos cifrados por el SO. | ✅ | ✅ (al leerlos) | No usado: la app no maneja secretos (tema 4). |
+| TanStack Query | **Estado de servidor**: datos que viven en una API. | ✅ en caché mientras la app vive (no tras cerrarla) | ✅ por `queryKey` | Lista de Rick y Morty (`['personajes', page]`). |
+
+Reglas para elegirlo:
+
+* ¿El dato lo manda un servidor y puede cambiar sin que el usuario haga nada?
+  → **TanStack Query** (caché, reintentos, refresco, estados de carga).
+* ¿Es una preferencia o progreso que debe seguir ahí al reabrir la app?
+  → **AsyncStorage** (y si es un secreto, **SecureStore**).
+* ¿Es estado de la interfaz que solo importa mientras la app está abierta?
+  → **`useState`** en el componente o **`useContext`** si lo necesitan varias
+  pantallas.
+* El estado global de React y la caché de Query son compatibles: el
+  `CountProvider` sigue en `app/_layout.js` junto al `QueryClientProvider`.
+
+Resumen de la rama `tema-5`: instalado `@tanstack/react-query`, creado el
+`QueryClient` con `retry: 1`, `staleTime: 60 s` y
+`refetchOnWindowFocus: false`, envuelto todo con `QueryClientProvider` y
+migrado `RickYMortyList` de `useEffect` a `useQuery`; `useMutation` queda
+documentado para cuando exista una API con escritura.
+
+**Comprobación:** `npm run build:web` termina sin errores; en `/rickymorty` la
+lista carga con caché y `npm ls @tanstack/react-query` muestra la versión.
 
 <!-- siguiente-paso -->
