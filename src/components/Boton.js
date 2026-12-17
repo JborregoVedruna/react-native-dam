@@ -1,8 +1,12 @@
 /**
  * @fileoverview Botón reutilizable de la app.
  *
- * En la web de react-dam se usaba `<button>`; en React Native el equivalente
- * con estilos propios es `<Pressable>` con un `<Text>` dentro.
+ * En la web de react-dam se usaba `<button onClick>`; en React Native el
+ * equivalente con estilos propios es `<Pressable onPress>`:
+ *   - `style` admite una función `({ pressed }) => estilo` para el feedback
+ *     visual al pulsar;
+ *   - `android_ripple` pinta la onda Material en Android;
+ *   - `hitSlop` amplía la zona táctil sin agrandar el botón.
  */
 
 import { Pressable, Text, StyleSheet } from 'react-native';
@@ -22,8 +26,14 @@ export default function Boton({ etiqueta, onPress, disabled = false, style }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
+      // En Android, onda de tinta al pulsar (equivalente Material del :active web).
+      android_ripple={{ color: colores.acentoSuave, borderless: false }}
+      // Amplía el área táctil 8 px por cada lado sin cambiar el tamaño visual.
+      hitSlop={8}
+      // `style` como función: recibe `{ pressed }` y devuelve los estilos.
       style={({ pressed }) => [
         styles.boton,
         pressed && !disabled && styles.botonPulsado,
@@ -39,7 +49,7 @@ export default function Boton({ etiqueta, onPress, disabled = false, style }) {
 const styles = StyleSheet.create({
   boton: {
     minWidth: 46,
-    height: 42,
+    minHeight: 44,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
@@ -47,6 +57,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colores.borde,
     borderRadius: 999,
+    overflow: 'hidden',
   },
   botonPulsado: {
     backgroundColor: colores.acentoSuave,

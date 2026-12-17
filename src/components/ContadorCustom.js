@@ -5,8 +5,9 @@
  * contador vive en el hook y el componente solo pinta botones y valor.
  */
 
-import { View, Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import Boton from './Boton';
+import Tarjeta from './Tarjeta';
 import useCounter from '../customhooks/useCounter';
 import { colores } from '../theme/colores';
 
@@ -22,30 +23,16 @@ export default function ContadorCustom({ initialValue = 0 }) {
   const [count, increment, decrement, reset] = useCounter(initialValue);
 
   return (
-    <View style={styles.tarjeta}>
+    <Tarjeta>
       <Boton etiqueta="-" onPress={decrement} />
       <Text style={styles.valor}>Valor: {count}</Text>
       <Boton etiqueta="+" onPress={increment} />
       <Boton etiqueta="reset" onPress={reset} style={styles.reset} />
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    maxWidth: 460,
-    paddingVertical: 18,
-    paddingHorizontal: 22,
-    backgroundColor: colores.superficie,
-    borderWidth: 1,
-    borderColor: colores.borde,
-    borderRadius: 18,
-  },
   valor: {
     minWidth: 90,
     textAlign: 'center',

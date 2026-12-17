@@ -6,8 +6,9 @@
  * que además lo persiste en AsyncStorage (Tema 4).
  */
 
-import { View, Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import Boton from './Boton';
+import Tarjeta from './Tarjeta';
 import useCount from '../customhooks/useCount';
 import { colores } from '../theme/colores';
 
@@ -24,14 +25,14 @@ export default function ContadorGlobal() {
   // Paso 2: Mientras se lee AsyncStorage se muestra un aviso (evita parpadeos).
   if (cargando) {
     return (
-      <View style={styles.tarjeta}>
+      <Tarjeta>
         <Text style={styles.cargando}>Cargando contador guardado…</Text>
-      </View>
+      </Tarjeta>
     );
   }
 
   return (
-    <View style={styles.tarjeta}>
+    <Tarjeta>
       <Boton etiqueta="-" onPress={() => setCount((valor) => valor - 1)} />
       <Text style={styles.valor}>Valor: {count}</Text>
       <Boton etiqueta="+" onPress={() => setCount((valor) => valor + 1)} />
@@ -40,25 +41,11 @@ export default function ContadorGlobal() {
         onPress={reiniciar}
         style={styles.reiniciar}
       />
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    maxWidth: 460,
-    paddingVertical: 18,
-    paddingHorizontal: 22,
-    backgroundColor: colores.superficie,
-    borderWidth: 1,
-    borderColor: colores.borde,
-    borderRadius: 18,
-  },
   valor: {
     minWidth: 90,
     textAlign: 'center',
