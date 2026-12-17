@@ -17,6 +17,7 @@ import {
   Text,
   StyleSheet,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { colores } from '../theme/colores';
 
 /**
@@ -34,6 +35,9 @@ export default function DemoNativos() {
   // Paso 3: Estado de la "petición" simulada para el <ActivityIndicator>.
   const [comprobando, setComprobando] = useState(false);
 
+  // Paso 4: Estado para ocultar la barra de estado del sistema.
+  const [ocultarBarra, setOcultarBarra] = useState(false);
+
   // Al activar `comprobando`, un temporizador lo apaga a los 1,4 s.
   useEffect(() => {
     if (!comprobando) return undefined;
@@ -43,6 +47,12 @@ export default function DemoNativos() {
 
   return (
     <View style={styles.panel}>
+      {/* Paso 6: <StatusBar> de expo-status-bar controla la barra del sistema.
+          - style="dark" / "light": color de los iconos (hora, batería...).
+          - backgroundColor: solo Android (en edge-to-edge puede ignorarse).
+          - hidden: oculta la barra por completo. */}
+      <StatusBar hidden={ocultarBarra} style="dark" backgroundColor={colores.fondo} />
+
       <Text style={styles.titulo}>Componentes nativos (Tema 9)</Text>
 
       {/* Paso 2: <Button> es el botón prefabricado: solo title, onPress,
@@ -115,6 +125,19 @@ export default function DemoNativos() {
       ) : (
         <Text style={styles.resultado}>Sin carga en curso</Text>
       )}
+
+      {/* Paso 7: Switch para ocultar/mostrar la barra de estado. */}
+      <Text style={styles.etiqueta}>5. StatusBar</Text>
+      <View style={styles.fila}>
+        <Text style={styles.resultado}>Ocultar barra de estado: {ocultarBarra ? 'sí' : 'no'}</Text>
+        <Switch
+          value={ocultarBarra}
+          onValueChange={setOcultarBarra}
+          trackColor={{ false: colores.borde, true: colores.acentoSuave }}
+          thumbColor={ocultarBarra ? colores.acento : colores.superficie}
+          accessibilityLabel="Ocultar barra de estado"
+        />
+      </View>
     </View>
   );
 }

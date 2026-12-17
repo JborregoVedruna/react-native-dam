@@ -290,4 +290,30 @@ texto «Comprobando conexión…» y un temporizador (limpiado en el `return` de
 girando durante algo más de un segundo y después vuelve a «Sin carga en
 curso».
 
+### Paso 9.5 — `<StatusBar>`: la barra del sistema
+
+Controla la barra superior del teléfono (hora, batería, cobertura). En
+proyectos Expo se usa el componente de `expo-status-bar` (ya instalado):
+
+```jsx
+import { StatusBar } from 'expo-status-bar';
+
+<StatusBar hidden={ocultarBarra} style="dark" backgroundColor={colores.fondo} />
+```
+
+* `style`: `'dark'` (iconos oscuros para fondos claros) o `'light'`
+  (iconos blancos para fondos oscuros). Antes se llamaba `barStyle`.
+* `backgroundColor`: **solo Android**; en Android 15+ con edge-to-edge puede
+  ignorarse (el fondo lo pone la app).
+* `hidden`: oculta la barra por completo.
+* En este proyecto hay un `<StatusBar style="dark" />` global en
+  `app/_layout.js`; el de una pantalla lo sobrescribe mientras está montada.
+* En web no tiene efecto (la barra es del navegador).
+
+Aplicado en este paso: `DemoNativos` monta su `<StatusBar>` y añade un
+`<Switch>` «Ocultar barra de estado» que muestra u oculta la barra del sistema.
+
+**Comprobación:** en el móvil o emulador, activar «Ocultar barra de estado»
+hace desaparecer la barra superior; desactivarlo la recupera.
+
 <!-- siguiente-paso -->
