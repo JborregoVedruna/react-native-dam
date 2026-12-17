@@ -279,4 +279,56 @@ Aplicado en este paso: instalada la librería y configurado
 **Comprobación:** `npm run build:web` y `npm ls @tanstack/react-query`
 terminan sin errores.
 
+### Paso 5.3 — `useQuery`: leer datos de una API
+
+`useQuery` recibe un objeto con:
+
+* **`queryKey`**: array que identifica la entrada en caché. Dos componentes con
+  la misma clave comparten datos al instante; si cambia algún elemento de la
+  clave (`['personajes', page]`), se considera otra consulta.
+* **`queryFn`**: función que devuelve una Promesa (aquí `fetch` + `json()`).
+  Debe lanzar error si la respuesta no es `ok` para que Query lo detecte.
+* Opciones como `staleTime` (cuánto tiempo los datos se consideran frescos),
+  `retry` o `enabled`.
+
+Devuelve un objeto con todo lo necesario para pintar:
+
+| Propiedad | Significado |
+| :--- | :--- |
+| `data` | Última respuesta correcta (o `undefined`). |
+| `isPending` | Primera carga y aún no hay datos: pinta el *spinner*. |
+| `isFetching` | Hay una descarga en curso, aunque ya haya datos en caché. |
+| `isError` / `error` | La petición falló (tras los reintentos) y el motivo. |
+| `refetch()` | Fuerza una nueva petición. |
+| `dataUpdatedAt` | Momento en que se actualizaron los datos en caché. |
+
+Aplicado en este paso: `src/components/RickYMortyList.js` ya no usa
+`useEffect` ni los estados `items`/`cargando`/`error` (y desaparece la bandera
+`cancelado`, porque Query descarta respuestas de consultas anteriores). Ahora:
+
+```js
+const { data, isPending, isFetching, isError, error, refetch } = useQuery({
+  queryKey: ['personajes', page],
+  queryFn: () => pedirPersonajes(page),
+  staleTime: 5 * 60 * 1000,
+});
+```
+
+* `pedirPersonajes(page)` lanza error si `respuesta.ok` es `false`.
+* Mientras `isPending` se ve el `ActivityIndicator`; si `isFetching` y ya había
+  datos se ve «Actualizando…».
+* Si `isError`, se muestra el mensaje y el botón «Reintentar» llama a
+  `refetch`.
+* Los botones Anterior/Siguiente se deshabilitan mientras `isFetching` y el de
+  Siguiente también en la última página (`data.info.pages`).
+* La tarjeta muestra la página actual (`pagina: X / total`) y la hora de los
+  datos en caché (`dataUpdatedAt`).
+
+Al volver a una página ya visitada hace menos de 5 minutos, los datos salen
+de la caché al instante y no se repite la petición a la API.
+
+**Comprobación:** en `/rickymorty` cambiar de página y volver a una ya vista
+muestra los personajes sin spinner; cortando la red aparece el mensaje de
+error y «Reintentar» vuelve a pedir los datos.
+
 <!-- siguiente-paso -->

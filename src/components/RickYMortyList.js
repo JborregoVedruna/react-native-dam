@@ -2,12 +2,14 @@
  * @fileoverview Lista paginada de personajes de Rick y Morty.
  *
  * Port de `src/components/RickYMortyList.jsx` de react-dam. La web usaba
- * `useEffect` + `useState` + `<ul>`; en React Native la lista se pinta con
- * `<FlatList>`, que virtualiza y solo monta los elementos visibles.
+ * `useEffect` + `useState`; en React Native se pinta con `<FlatList>` y los
+ * datos se piden con `useQuery` de TanStack Query (Tema 5): caché por
+ * `queryKey`, reintentos automáticos y estados `isPending`/`isFetching`/`isError`.
  */
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import Boton from './Boton';
 import { colores } from '../theme/colores';
 
@@ -20,58 +22,60 @@ import { colores } from '../theme/colores';
 const urlPagina = (pagina) => `https://rickandmortyapi.com/api/character/?page=${pagina}`;
 
 /**
- * Lista de personajes con paginación anterior/siguiente.
+ * Pide una página de personajes y lanza error si la respuesta no es 2xx.
+ *
+ * @param {number} pagina - Número de página.
+ * @returns {Promise<{ info: { pages: number }, results: Array<object> }>} Respuesta JSON.
+ */
+async function pedirPersonajes(pagina) {
+  const respuesta = await fetch(urlPagina(pagina));
+  if (!respuesta.ok) {
+    throw new Error(`La API respondió con el código ${respuesta.status}`);
+  }
+  return respuesta.json();
+}
+
+/**
+ * Lista de personajes con paginación anterior/siguiente y caché de consultas.
  *
  * @returns {JSX.Element} Lista virtualizada con controles de paginación.
  */
 export default function RickYMortyList() {
-  // Paso 1: Datos de la página actual, página visible y estados de la petición.
-  const [items, setItems] = useState([]);
+  // Paso 1: Página visible. Es el único estado local que queda: los datos, la
+  // carga y el error los gestiona TanStack Query.
   const [page, setPage] = useState(1);
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState(null);
 
-  // Paso 2: Cada vez que cambia la página se vuelve a pedir la lista.
-  useEffect(() => {
-    // `cancelado` evita aplicar la respuesta de una petición antigua.
-    let cancelado = false;
+  // Paso 2: `useQuery` lee de la caché identificada por `queryKey`. Cambiar
+  // `page` crea una entrada nueva `['personajes', page]`.
+  const {
+    data,
+    isPending, // primera carga, aún sin datos
+    isFetching, // descargando (también al cambiar de página o reintentar)
+    isError,
+    error,
+    refetch, // fuerza una recarga
+    dataUpdatedAt, // marca de tiempo de los datos en caché
+  } = useQuery({
+    queryKey: ['personajes', page],
+    queryFn: () => pedirPersonajes(page),
+    staleTime: 5 * 60 * 1000, // esta consulta aguanta 5 minutos "fresca"
+  });
 
-    async function cargar() {
-      try {
-        setCargando(true);
-        setError(null);
-        const respuesta = await fetch(urlPagina(page));
-        if (!respuesta.ok) {
-          throw new Error(`La API respondió con el código ${respuesta.status}`);
-        }
-        const json = await respuesta.json();
-        if (!cancelado) setItems(json.results ?? []);
-      } catch (fallo) {
-        if (!cancelado) {
-          setItems([]);
-          setError(fallo.message);
-        }
-      } finally {
-        if (!cancelado) setCargando(false);
-      }
-    }
-
-    cargar();
-
-    // Limpieza: al desmontar o cambiar de página marcamos la petición como obsoleta.
-    return () => {
-      cancelado = true;
-    };
-  }, [page]);
+  const items = data?.results ?? [];
+  const totalPaginas = data?.info?.pages ?? 1;
 
   return (
     <View style={styles.contenedor}>
       <Text style={styles.titulo}>Lista de elementos</Text>
 
-      {cargando ? <ActivityIndicator size="large" color={colores.acento} /> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {/* Paso 3: Estados de la consulta. */}
+      {isPending ? <ActivityIndicator size="large" color={colores.acento} /> : null}
+      {isError ? <Text style={styles.error}>{error.message}</Text> : null}
+      {isFetching && !isPending ? (
+        <Text style={styles.actualizando}>Actualizando…</Text>
+      ) : null}
 
-      {/* Paso 3: FlatList en lugar de <ul> + .map() */}
+      {/* Paso 4: FlatList en lugar de <ul> + .map() */}
       <FlatList
         data={items}
         keyExtractor={(item) => String(item.id)}
@@ -87,17 +91,29 @@ export default function RickYMortyList() {
       <View style={styles.paginacion}>
         <Boton
           etiqueta="Anterior"
-          onPress={() => setPage((valor) => valor - 1)}
-          disabled={page === 1 || cargando}
+          onPress={() => setPage((valor) => Math.max(1, valor - 1))}
+          disabled={page === 1 || isFetching}
         />
         <Boton
           etiqueta="Siguiente"
           onPress={() => setPage((valor) => valor + 1)}
-          disabled={cargando}
+          disabled={isFetching || page >= totalPaginas}
         />
       </View>
 
-      <Text style={styles.pagina}>pagina: {page}</Text>
+      <View style={styles.estadoFila}>
+        <Text style={styles.pagina}>
+          pagina: {page} / {totalPaginas}
+        </Text>
+        <Boton etiqueta="Reintentar" onPress={refetch} />
+      </View>
+
+      {dataUpdatedAt ? (
+        <Text style={styles.cache}>
+          Datos de caché actualizados a las{' '}
+          {new Date(dataUpdatedAt).toLocaleTimeString()}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -140,8 +156,13 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 12,
   },
-  pagina: {
+  estadoFila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     marginTop: 12,
+  },
+  pagina: {
     paddingVertical: 6,
     paddingHorizontal: 14,
     fontSize: 13,
@@ -149,6 +170,16 @@ const styles = StyleSheet.create({
     backgroundColor: colores.acentoSuave,
     borderRadius: 999,
     overflow: 'hidden',
+  },
+  cache: {
+    marginTop: 8,
+    fontSize: 12,
+    color: colores.textoSecundario,
+  },
+  actualizando: {
+    marginBottom: 6,
+    fontSize: 13,
+    color: colores.textoSecundario,
   },
   error: {
     marginBottom: 10,
