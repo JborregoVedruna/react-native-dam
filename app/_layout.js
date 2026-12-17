@@ -3,13 +3,16 @@
  *
  * Es el envoltorio común a todas las rutas: no es una pantalla ni tiene URL
  * propia. Monta el `Stack` de Expo Router (pantallas apiladas con cabecera y
- * botón de volver atrás) y los proveedores globales (`SafeAreaProvider`,
- * `QueryClientProvider` y `CountProvider`), igual que react-dam envolvía todo
- * con `CountProvider` y `<RouterProvider>`.
+ * botón de volver atrás) y los proveedores globales (`GestureHandlerRootView`,
+ * `SafeAreaProvider`, `QueryClientProvider` y `CountProvider`), igual que
+ * react-dam envolvía todo con `CountProvider` y `<RouterProvider>`.
  */
 
+import 'react-native-gesture-handler';
+import { StyleSheet } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
   SafeAreaProvider,
   initialWindowMetrics,
@@ -43,35 +46,45 @@ const clienteConsultas = new QueryClient({
  */
 export default function RootLayout() {
   return (
-    // Paso 1: SafeAreaProvider da los márgenes seguros del dispositivo a toda la app.
-    // `initialMetrics` evita un parpadeo en el primer render (esquinas sin recortar)
-    // mientras se miden de forma asíncrona las áreas seguras reales.
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      {/* Paso 2: QueryClientProvider comparte la caché de peticiones con todas las pantallas. */}
-      <QueryClientProvider client={clienteConsultas}>
-        {/* Paso 3: CountProvider comparte el contador global con todas las pantallas. */}
-        <CountProvider>
-          <StatusBar style="dark" />
-          {/* Paso 4: Stack de Expo Router. La pantalla "(tabs)" agrupa las secciones
-              principales con barra de pestañas; el resto de rutas se apilan encima.
-              Cada pantalla dibuja su propia cabecera (MainLayout), por eso ocultamos
-              la cabecera nativa del Stack; aun así registramos cada pantalla con su
-              título por si se activa más adelante. */}
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colores.fondo },
-            }}
-          >
-            <Stack.Screen name="(tabs)" options={{ title: 'Inicio' }} />
-            <Stack.Screen
-              name="contadorglobal/[id]"
-              options={{ title: 'Contador global' }}
-            />
-            <Stack.Screen name="+not-found" options={{ title: 'Página no encontrada' }} />
-          </Stack>
-        </CountProvider>
-      </QueryClientProvider>
-    </SafeAreaProvider>
+    // Paso 0: GestureHandlerRootView es obligatorio para que los gestos de
+    // react-native-gesture-handler funcionen en toda la app.
+    <GestureHandlerRootView style={styles.raiz}>
+      {/* Paso 1: SafeAreaProvider da los márgenes seguros del dispositivo a toda la app.
+          `initialMetrics` evita un parpadeo en el primer render (esquinas sin recortar)
+          mientras se miden de forma asíncrona las áreas seguras reales. */}
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        {/* Paso 2: QueryClientProvider comparte la caché de peticiones con todas las pantallas. */}
+        <QueryClientProvider client={clienteConsultas}>
+          {/* Paso 3: CountProvider comparte el contador global con todas las pantallas. */}
+          <CountProvider>
+            <StatusBar style="dark" />
+            {/* Paso 4: Stack de Expo Router. La pantalla "(tabs)" agrupa las secciones
+                principales con barra de pestañas; el resto de rutas se apilan encima.
+                Cada pantalla dibuja su propia cabecera (MainLayout), por eso ocultamos
+                la cabecera nativa del Stack; aun así registramos cada pantalla con su
+                título por si se activa más adelante. */}
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colores.fondo },
+              }}
+            >
+              <Stack.Screen name="(tabs)" options={{ title: 'Inicio' }} />
+              <Stack.Screen
+                name="contadorglobal/[id]"
+                options={{ title: 'Contador global' }}
+              />
+              <Stack.Screen name="+not-found" options={{ title: 'Página no encontrada' }} />
+            </Stack>
+          </CountProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  raiz: {
+    flex: 1,
+  },
+});

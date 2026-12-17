@@ -8,11 +8,12 @@
  *     `<SectionList>` agrupado por categorías (paso 2.5).
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
   View,
   Text,
   TextInput,
@@ -22,7 +23,9 @@ import {
 } from 'react-native';
 import { Link, router } from 'expo-router';
 import MainLayout from '../../src/layouts/MainLayout';
+import Boton from '../../src/components/Boton';
 import DemoFlexbox from '../../src/components/DemoFlexbox';
+import DemoNativos from '../../src/components/DemoNativos';
 import InfoAreaSegura from '../../src/components/InfoAreaSegura';
 import useAppState from '../../src/customhooks/useAppState';
 import { colores } from '../../src/theme/colores';
@@ -88,6 +91,28 @@ export default function Home() {
 
   // Paso 2c: Estado del ciclo de vida de la app ('active', 'background'...).
   const estadoApp = useAppState();
+
+  // Paso 2d: «Deslizar para actualizar» del Tema 9.7: rueda visible y hora de
+  // la última actualización. `onRefrescar` simula una recarga de 1,2 s.
+  const [refrescando, setRefrescando] = useState(false);
+  const [ultimaActualizacion, setUltimaActualizacion] = useState(null);
+  const temporizadorRef = useRef(null);
+
+  const onRefrescar = () => {
+    if (refrescando) return;
+    setRefrescando(true);
+    temporizadorRef.current = setTimeout(() => {
+      setRefrescando(false);
+      setUltimaActualizacion(new Date().toLocaleTimeString());
+    }, 1200);
+  };
+
+  useEffect(
+    () => () => {
+      if (temporizadorRef.current) clearTimeout(temporizadorRef.current);
+    },
+    [],
+  );
 
   // Paso 3: Navegar con parámetros usando la forma objeto de router.push().
   const irAContadorGlobal = () => {
@@ -203,6 +228,24 @@ export default function Home() {
       {/* Panel con los márgenes seguros reales (Tema 6.2). */}
       <InfoAreaSegura />
 
+      {/* Tema 9.7: estado de la actualización y botón equivalente en web,
+          porque el gesto de deslizar no existe en el navegador. */}
+      <Text style={styles.estadoActualizacion}>
+        {refrescando
+          ? 'Actualizando…'
+          : ultimaActualizacion
+            ? `Última actualización: ${ultimaActualizacion}`
+            : 'Desliza hacia abajo para actualizar (o pulsa el botón en web)'}
+      </Text>
+      {Platform.OS === 'web' ? (
+        <Boton
+          etiqueta={refrescando ? 'Actualizando…' : 'Actualizar'}
+          onPress={onRefrescar}
+          disabled={refrescando}
+          style={styles.botonActualizar}
+        />
+      ) : null}
+
       {/* Demo de Flexbox y espaciados (Tema 3) */}
       <DemoFlexbox />
     </View>
@@ -219,6 +262,18 @@ export default function Home() {
           sections={SECCIONES}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={cabecera}
+          // Tema 9.7: como Home usa su propia SectionList (scroll={false} en
+          // MainLayout), el RefreshControl se pasa directamente a la lista.
+          refreshControl={
+            <RefreshControl
+              refreshing={refrescando}
+              onRefresh={onRefrescar}
+              colors={[colores.acento]}
+              tintColor={colores.acento}
+            />
+          }
+          // Panel de componentes nativos del Tema 9 al final del índice.
+          ListFooterComponent={<DemoNativos />}
           stickySectionHeadersEnabled={false}
           keyboardShouldPersistTaps="handled"
           renderSectionHeader={({ section }) => (
@@ -382,6 +437,15 @@ const styles = StyleSheet.create({
   vistaPrevia: {
     fontSize: 14,
     color: colores.texto,
+  },
+  estadoActualizacion: {
+    marginTop: 12,
+    fontSize: 13,
+    color: colores.textoSecundario,
+    textAlign: 'center',
+  },
+  botonActualizar: {
+    marginTop: 10,
   },
   tituloSeccion: {
     marginTop: 14,

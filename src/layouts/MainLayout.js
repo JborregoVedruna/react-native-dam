@@ -7,7 +7,15 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Platform, ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
+import {
+  Platform,
+  ScrollView,
+  RefreshControl,
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+} from 'react-native';
 import { Link, router, usePathname } from 'expo-router';
 // OJO: SafeAreaView se importa de react-native-safe-area-context, NO de
 // 'react-native' (esa versión está obsoleta y no tiene en cuenta el Android
@@ -33,9 +41,18 @@ const BORDES_SEGUROS = ['top', 'bottom'];
  * @param {boolean} [props.scroll=true] - Envuelve el contenido en un `ScrollView`.
  *   Se pone en `false` cuando la pantalla ya tiene su propia lista con scroll
  *   (por ejemplo un `FlatList`), para no anidar dos listas desplazables.
+ * @param {boolean} [props.refrescando=false] - Estado del `RefreshControl`.
+ * @param {() => void} [props.onRefrescar] - Acción de "deslizar para
+ *   actualizar". Si no se pasa, el ScrollView no lleva RefreshControl.
  * @returns {JSX.Element} Layout con cabecera, cuerpo y pie.
  */
-export default function MainLayout({ children, titulo, scroll = true }) {
+export default function MainLayout({
+  children,
+  titulo,
+  scroll = true,
+  refrescando = false,
+  onRefrescar,
+}) {
   // Paso 1: Ruta actual para resaltar el enlace activo en la navegación.
   const rutaActual = usePathname();
 
@@ -97,6 +114,18 @@ export default function MainLayout({ children, titulo, scroll = true }) {
           keyboardShouldPersistTaps="handled"
           // En iOS se puede arrastrar el teclado hacia abajo; en Android/web, on-drag.
           keyboardDismissMode={Platform.select({ ios: 'interactive', default: 'on-drag' })}
+          // Deslizar hacia abajo para actualizar (solo móvil; en web no existe).
+          // Solo se monta si la pantalla pasa `onRefrescar`.
+          refreshControl={
+            onRefrescar ? (
+              <RefreshControl
+                refreshing={refrescando}
+                onRefresh={onRefrescar}
+                colors={[colores.acento]}
+                tintColor={colores.acento}
+              />
+            ) : undefined
+          }
         >
           {titulo ? <Text style={styles.titulo}>{titulo}</Text> : null}
           {children}
