@@ -383,4 +383,35 @@ un backend propio de apuntes), con el patrón de arriba.
 **Comprobación:** no hay cambios de código; `npm run build:web` sigue igual y
 en `/rickymorty` las consultas funcionan con `useQuery`.
 
+### Paso 5.5 — Cuándo usar cada herramienta
+
+| Herramienta | Qué guarda | ¿Sobrevive al cierre? | ¿Compartida entre pantallas? | Ejemplo en este clon |
+| :--- | :--- | :--- | :--- | :--- |
+| `useState` | Estado local de un componente. | ❌ | ❌ | Valor de `Contador` o página actual de `RickYMortyList`. |
+| `useContext` | Estado de interfaz/global en memoria. | ❌ | ✅ | Contador global (`CountProvider` + `useCount`). |
+| `AsyncStorage` | Datos locales persistidos (clave-valor, sin cifrar). | ✅ | ✅ (al leerlos) | Contador global guardado entre sesiones (tema 4). |
+| `SecureStore` | Secretos cifrados por el SO. | ✅ | ✅ (al leerlos) | No usado: la app no maneja secretos (tema 4). |
+| TanStack Query | **Estado de servidor**: datos que viven en una API. | ✅ en caché mientras la app vive (no tras cerrarla) | ✅ por `queryKey` | Lista de Rick y Morty (`['personajes', page]`). |
+
+Reglas para elegirlo:
+
+* ¿El dato lo manda un servidor y puede cambiar sin que el usuario haga nada?
+  → **TanStack Query** (caché, reintentos, refresco, estados de carga).
+* ¿Es una preferencia o progreso que debe seguir ahí al reabrir la app?
+  → **AsyncStorage** (y si es un secreto, **SecureStore**).
+* ¿Es estado de la interfaz que solo importa mientras la app está abierta?
+  → **`useState`** en el componente o **`useContext`** si lo necesitan varias
+  pantallas.
+* El estado global de React y la caché de Query son compatibles: el
+  `CountProvider` sigue en `app/_layout.js` junto al `QueryClientProvider`.
+
+Resumen de la rama `tema-5`: instalado `@tanstack/react-query`, creado el
+`QueryClient` con `retry: 1`, `staleTime: 60 s` y
+`refetchOnWindowFocus: false`, envuelto todo con `QueryClientProvider` y
+migrado `RickYMortyList` de `useEffect` a `useQuery`; `useMutation` queda
+documentado para cuando exista una API con escritura.
+
+**Comprobación:** `npm run build:web` termina sin errores; en `/rickymorty` la
+lista carga con caché y `npm ls @tanstack/react-query` muestra la versión.
+
 <!-- siguiente-paso -->
