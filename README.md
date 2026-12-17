@@ -218,4 +218,29 @@ todas las pantallas usan `MainLayout`, todas heredan el área segura.
 queda por debajo de la barra de estado y el pie por encima de la barra de
 gestos; en web no hay ningún cambio visible.
 
+### Paso 6.2 — `useSafeAreaInsets`: los márgenes en números
+
+`SafeAreaView` aplica relleno automático, pero a veces el diseño necesita el
+número exacto (un botón flotante, una cabecera propia, un modal…). Para eso
+está el hook `useSafeAreaInsets()`:
+
+```js
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const insets = useSafeAreaInsets(); // { top, right, bottom, left } en dp/pt
+```
+
+* Devuelve los cuatro márgenes ya medidos por el `SafeAreaProvider` raíz.
+* En web los cuatro valen `0`; en un móvil con notch, `top` suele ser ~44-59 y
+  `bottom` reserva la barra de gestos.
+* Solo funciona dentro de un `SafeAreaProvider`.
+
+Aplicado en este paso: se ha creado `src/components/InfoAreaSegura.js`, que
+lee `useSafeAreaInsets()` y pinta una tabla con los cuatro valores del
+dispositivo actual, y se ha añadido a la pantalla de inicio (`app/index.js`).
+
+**Comprobación:** en web el panel muestra `0 px` en los cuatro lados; en el
+emulador o en un móvil con notch, `top` es mayor que 0 y `bottom` también si el
+sistema usa barra de gestos.
+
 <!-- siguiente-paso -->
