@@ -447,4 +447,66 @@ hace un rebote (escala 1,25 y sube 8 px con `withTiming` y vuelve con
 **Comprobación:** en `/contador`, pulsar `+` o `-` hace rebotar el número;
 `npm run build:web` compila con Reanimated (el número también anima en web).
 
+### Paso 9.9 — Gestos con `react-native-gesture-handler` + Reanimated
+
+Para gestos complejos (arrastrar, deslizar, pinchar, pulsar dos dedos…) se usa
+`react-native-gesture-handler`, que reconoce el gesto en el hilo nativo y avisa
+a Reanimated sin bloquear el JavaScript:
+
+```bash
+npx expo install react-native-gesture-handler
+```
+
+1. **`<GestureHandlerRootView style={{ flex: 1 }}>`** envuelve toda la app en
+   `app/_layout.js` (es obligatorio).
+2. Se define el gesto con la API moderna (`Gesture.Pan()`, `Gesture.Tap()`…),
+   se encadena la configuración y se pasa a `<GestureDetector>`:
+   `onBegin`, `onUpdate`, `onEnd` se ejecutan como *worklets* en el hilo de UI.
+
+```jsx
+import 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
+
+const desplazamientoX = useSharedValue(0);
+
+const arrastre = Gesture.Pan()
+  .activeOffsetX([-12, 12])           // solo se activa con movimiento horizontal
+  .onUpdate((evento) => {
+    desplazamientoX.value += evento.changeX;
+  })
+  .onEnd(() => {
+    desplazamientoX.value = withSpring(0); // vuelve a su sitio al soltar
+  });
+
+const estilo = useAnimatedStyle(() => ({
+  transform: [{ translateX: desplazamientoX.value }],
+}));
+
+<GestureDetector gesture={arrastre}>
+  <Animated.View style={[styles.tarjeta, estilo]}>…</Animated.View>
+</GestureDetector>
+```
+
+* Antes se usaba `PanGestureHandler` con `Annotated.Event`; la API actual
+  (`Gesture.Pan()` + `GestureDetector`) permite combinar gestos con
+  `Gesture.Simultaneous(...)` o `Gesture.Exclusive(...)`.
+* `activeOffsetX` evita capturar el gesto mientras el usuario solo hace scroll
+  vertical.
+* En web, Gesture Handler funciona con ratón y táctil (los worklets los emula
+  Reanimated sobre el hilo principal).
+
+Aplicado en este paso:
+
+* `app/_layout.js`: `import 'react-native-gesture-handler';` y
+  `GestureHandlerRootView` como raíz de todos los proveedores y del `Stack`.
+* `src/components/TarjetaArrastrable.js`: tarjeta con `Gesture.Pan()`,
+  `activeOffsetX([-12, 12])`, seguimiento de `changeX` en un shared value y
+  retorno con `withSpring(0)` al soltar.
+* `src/components/DemoNativos.js`: añade la tarjeta como séptimo bloque («Arrástrame»).
+
+**Comprobación:** en `/`, arrastrar la tarjeta morada hacia un lado la mueve
+con el dedo (o el ratón en web) y al soltarla vuelve a su sitio con un muelle;
+el scroll vertical de la página sigue funcionando.
+
 <!-- siguiente-paso -->

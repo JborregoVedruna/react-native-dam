@@ -19,6 +19,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import TarjetaArrastrable from './TarjetaArrastrable';
 import { colores } from '../theme/colores';
 
 /**
@@ -183,6 +184,9 @@ export default function DemoNativos() {
           </View>
         </View>
       </Modal>
+
+      {/* Paso 9: Tarjeta con gesto de arrastre (Gesture Handler + Reanimated). */}
+      <TarjetaArrastrable />
     </View>
   );
 }
