@@ -331,4 +331,56 @@ de la caché al instante y no se repite la petición a la API.
 muestra los personajes sin spinner; cortando la red aparece el mensaje de
 error y «Reintentar» vuelve a pedir los datos.
 
+### Paso 5.4 — `useMutation`: crear, modificar o borrar datos
+
+Para operaciones de escritura (`POST`, `PUT`, `PATCH`, `DELETE`) se usa
+`useMutation`:
+
+```js
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+const queryClient = useQueryClient();
+
+const crearTema = useMutation({
+  mutationFn: (nuevoTema) =>
+    fetch('/api/temario', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(nuevoTema),
+    }).then((r) => {
+      if (!r.ok) throw new Error('No se pudo guardar');
+      return r.json();
+    }),
+  onSuccess: () => {
+    // Marca la caché como obsoleta: los useQuery activos se refrescan solos.
+    queryClient.invalidateQueries({ queryKey: ['temario'] });
+  },
+  onMutate: async (nuevoTema) => {
+    // Opción optimista: actualiza la caché antes de que responda el servidor.
+    await queryClient.cancelQueries({ queryKey: ['temario'] });
+  },
+});
+
+// En la interfaz: crearTema.mutate(datos) o await crearTema.mutateAsync(datos)
+// Estados: crearTema.isPending, crearTema.isError, crearTema.isSuccess
+```
+
+* `mutate` no devuelve Promesa; `mutateAsync` sí y permite `try/catch`.
+* Lo habitual al terminar con éxito es llamar a
+  `queryClient.invalidateQueries({ queryKey: [...] })` para que las listas se
+  vuelvan a pedir.
+* La actualización optimista (`onMutate` + `onError` para revertir) hace que
+  la interfaz responda antes que el servidor.
+
+**Por qué no se ha implementado en este clon:** la única API que usa la app es
+la de Rick y Morty (`rickandmortyapi.com`), que es pública y **de solo
+lectura**: no acepta `POST`, `PUT` ni `DELETE` sin autenticación y no hay
+ningún recurso propio que crear. El contador global se persiste en el
+dispositivo con AsyncStorage (tema 4), no en un servidor. Por eso aquí solo se
+usa `useQuery`; `useMutation` quedaría para una API con escritura (por ejemplo
+un backend propio de apuntes), con el patrón de arriba.
+
+**Comprobación:** no hay cambios de código; `npm run build:web` sigue igual y
+en `/rickymorty` las consultas funcionan con `useQuery`.
+
 <!-- siguiente-paso -->
