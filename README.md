@@ -283,4 +283,54 @@ Aplicado en este paso: `app.json` añade `android.package`,
 `bundleIdentifier` y la versión; tras `npm run prebuild:android` aparece
 `android/` y `git status` sigue limpio.
 
+### Paso 7.4 — Compilar el APK en local con Expo CLI o Gradle
+
+Hay dos caminos principales:
+
+**A) Variante debug con Expo CLI** (desarrollo: instala y abre Metro):
+
+```bash
+npx expo run:android --device    # o: npm run android:device
+```
+
+Genera `android/` si no existe, compila la variante **debug**, la instala en el
+dispositivo conectado por USB y arranca Metro. El APK queda en
+`android/app/build/outputs/apk/debug/app-debug.apk`, pero **necesita Metro**
+para cargar el JavaScript: no sirve para regalar la app a otra persona.
+
+**B) APK autónomo en release con Gradle** (para instalar en cualquier móvil):
+
+```bash
+npx expo prebuild --platform android --clean
+cd android
+# Windows:
+gradlew.bat assembleRelease
+# macOS / Linux:
+./gradlew assembleRelease
+cd ..
+```
+
+El resultado es `android/app/build/outputs/apk/release/app-release.apk`. En
+release el bundle de JavaScript y los recursos van **dentro del APK**, así que
+funciona sin ordenador ni Metro.
+
+* `npx expo run:android --variant release` también compila release y lo instala.
+* La firma por defecto de release es la *debug keystore* (válida para probar en
+  tus dispositivos); para publicar en tiendas hay que firmar con una clave
+  propia (lo gestiona EAS, punto 7.6 OPTIONAL).
+* En Windows, si `gradlew.bat` falla por memoria, crea
+  `android/gradle.properties` con `org.gradle.jvmargs=-Xmx4g` (ya viene con un
+  valor razonable en el generado).
+* Alternativa oficial en la nube/local con WSL: `eas build --platform android
+  --profile preview --local` (ver punto 7.6).
+
+Aplicado en este paso: `package.json` añade los scripts `android:device`
+(`expo run:android --device`) y `apk:release` (`cd android && gradlew
+assembleRelease`). No se ha ejecutado la compilación aquí porque requiere
+Android SDK instalado y un dispositivo o emulador.
+
+**Comprobación:** tras el build existe
+`android/app/build/outputs/apk/release/app-release.apk` (tamaño de decenas de
+MB) y `adb install` o el gestor de archivos lo acepta en el móvil.
+
 <!-- siguiente-paso -->
