@@ -9,6 +9,7 @@
 import { Text, StyleSheet } from 'react-native';
 import MainLayout from '../../src/layouts/MainLayout';
 import { colores } from '../../src/theme/colores';
+import { heroeNativo } from '../../src/theme/estilosNativos';
 import { webData } from '../../src/theme/web';
 
 /**
@@ -19,7 +20,7 @@ import { webData } from '../../src/theme/web';
 export default function Home() {
   return (
     <MainLayout>
-      <Text style={styles.titulo} {...webData('hero')}>
+      <Text style={[styles.titulo, heroeNativo]} {...webData('hero')}>
         BIENVENIDOS A MI PAGINA DE APUNTES
       </Text>
     </MainLayout>

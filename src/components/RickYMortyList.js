@@ -21,6 +21,7 @@ import { useQuery } from '@tanstack/react-query';
 import Boton from './Boton';
 import useAppState from '../customhooks/useAppState';
 import { colores } from '../theme/colores';
+import { elementoRickNativo } from '../theme/estilosNativos';
 import { fuenteMono } from '../theme/tipografia';
 import { webData } from '../theme/web';
 
@@ -147,7 +148,11 @@ export default function RickYMortyList() {
         ListFooterComponent={pie}
         renderItem={({ item }) => (
           <View
-            style={[styles.elemento, anchoElemento ? { width: anchoElemento } : null]}
+            style={[
+              styles.elemento,
+              elementoRickNativo,
+              anchoElemento ? { width: anchoElemento } : null,
+            ]}
             {...webData('elemento-rick')}
           >
             <Text style={styles.textoElemento} {...webData('elemento-rick-texto')}>

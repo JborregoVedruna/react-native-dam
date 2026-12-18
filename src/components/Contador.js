@@ -20,6 +20,7 @@ import Animated, {
 import Boton from './Boton';
 import Tarjeta from './Tarjeta';
 import { colores } from '../theme/colores';
+import { valorContadorNativo } from '../theme/estilosNativos';
 import { fuenteMono } from '../theme/tipografia';
 import { webData } from '../theme/web';
 
@@ -79,7 +80,7 @@ export default function Contador({ children, withDec = false, initialValue = 0 }
       ) : null}
 
       <Animated.Text
-        style={[styles.valor, { color }, estiloAnimado]}
+        style={[styles.valor, valorContadorNativo, { color }, estiloAnimado]}
         {...webData('valor')}
       >
         Valor: {count}

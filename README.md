@@ -550,6 +550,27 @@ Junto con `app/_layout.js` (fondo transparente del tema de navegación) y
 `app/(tabs)/_layout.js` (barra de pestañas oculta en web), esto permite que la
 web se vea como `react-dam`.
 
+**Estilos nativos compartidos (`src/theme/estilosNativos.js`)**
+
+Para que Android/iOS no se queden con el aspecto plano por defecto se añadió
+un módulo de estilos nativos. Todos sus valores se crean con `Platform.select`
+y la rama `default` devuelve `{}`, así que **en web no aplican nada** y el CSS
+global de `app/+html.js` sigue mandando:
+
+| Estilo | Dónde se aplica | Qué añade en móvil |
+| :--- | :--- | :--- |
+| `sombraTarjeta` | `Tarjeta.js` | Sombra profunda en las tarjetas de los contadores. |
+| `sombraSuave` | `MainLayout.js` (cabecera y pie) | Elevación ligera que separa cabecera y pie del contenido. |
+| `sombraHeroe` / `heroeNativo` | Home (`app/(tabs)/index.js`) y 404 (`app/+not-found.js`) | Sombra profunda y borde de acento en la tarjeta grande. |
+| `valorContadorNativo` | `Contador`, `ContadorCustom` y `ContadorGlobal` | Píldora con fondo, borde y radio alrededor del valor. |
+| `botonNativo` | `Boton.js` | Altura táctil mínima de 44 px y sombra suave. |
+| `idGlobalNativo` | `app/contadorglobal/[id].js` | Resalta en color de acento el texto con el id. |
+| `elementoRickNativo` | `RickYMortyList.js` | Borde de acento a la izquierda y sombra en cada personaje. |
+
+Además, `MainLayout` usa `colores.fondo` como fondo en móvil (en web sigue
+transparente para dejar ver el marco de `react-dam`) y la barra de pestañas de
+`app/(tabs)/_layout.js` tiene altura, relleno y etiquetas con más peso.
+
 ### Paso 3.4 (OPTIONAL) - NativeWind: Tailwind CSS en React Native
 
 No se ha usado. Se eligió `StyleSheet.create` para los estilos nativos y el CSS

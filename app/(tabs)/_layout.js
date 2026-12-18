@@ -48,7 +48,14 @@ export default function TabsLayout() {
           : {
               backgroundColor: colores.superficie,
               borderTopColor: colores.borde,
+              height: 64,
+              paddingTop: 6,
+              paddingBottom: 8,
             },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '600',
+        },
       }}
     >
       <Tabs.Screen

@@ -11,6 +11,7 @@ import { useLocalSearchParams } from 'expo-router';
 import MainLayout from '../../src/layouts/MainLayout';
 import ContadorGlobal from '../../src/components/ContadorGlobal';
 import { colores } from '../../src/theme/colores';
+import { idGlobalNativo } from '../../src/theme/estilosNativos';
 import { webData } from '../../src/theme/web';
 
 /**
@@ -24,7 +25,7 @@ export default function ContadorGlobalPage() {
 
   return (
     <MainLayout>
-      <Text style={styles.id} {...webData('global-id')}>
+      <Text style={[styles.id, idGlobalNativo]} {...webData('global-id')}>
         Este es el contador con id: {id}
       </Text>
       <ContadorGlobal />

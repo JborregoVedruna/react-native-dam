@@ -21,6 +21,7 @@ import { Link } from 'expo-router';
 // edge-to-edge).
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colores } from '../theme/colores';
+import { sombraSuave } from '../theme/estilosNativos';
 import { webData } from '../theme/web';
 import { ENLACES_NAVEGACION } from '../data/navegacion';
 
@@ -85,7 +86,7 @@ export default function MainLayout({
       {...webData('layout')}
     >
       {/* Cabecera: marca MyApp y navegación (como el <header> original) */}
-      <View style={styles.cabecera} {...webData('cabecera')}>
+      <View style={[styles.cabecera, sombraSuave]} {...webData('cabecera')}>
         <Link href="/" asChild>
           <Pressable
             accessibilityRole="link"
@@ -160,7 +161,7 @@ export default function MainLayout({
       )}
 
       {/* Pie */}
-      <View style={styles.pie} {...webData('pie')}>
+      <View style={[styles.pie, sombraSuave]} {...webData('pie')}>
         <Text style={styles.textoPie} {...webData('pie-texto')}>
           Derechos reservados..
         </Text>
@@ -174,7 +175,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     backgroundColor:
-      Platform.OS === 'web' ? 'transparent' : colores.superficie,
+      Platform.OS === 'web' ? 'transparent' : colores.fondo,
   },
   cabecera: {
     flexDirection: 'row',
@@ -197,6 +198,7 @@ const styles = StyleSheet.create({
   marca: {
     fontSize: 18,
     fontWeight: '700',
+    letterSpacing: -0.2,
     color: colores.textoTitulo,
   },
   nav: {

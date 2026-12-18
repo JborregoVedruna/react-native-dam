@@ -12,6 +12,7 @@ import Boton from './Boton';
 import Tarjeta from './Tarjeta';
 import useCount from '../customhooks/useCount';
 import { colores } from '../theme/colores';
+import { valorContadorNativo } from '../theme/estilosNativos';
 import { fuenteMono } from '../theme/tipografia';
 import { webData } from '../theme/web';
 
@@ -29,7 +30,7 @@ export default function ContadorGlobal() {
   return (
     <Tarjeta>
       <Boton etiqueta="-" onPress={() => setCount((valor) => valor - 1)} />
-      <Text style={styles.valor} {...webData('valor')}>
+      <Text style={[styles.valor, valorContadorNativo]} {...webData('valor')}>
         Valor: {count}
       </Text>
       <Boton etiqueta="+" onPress={() => setCount((valor) => valor + 1)} />

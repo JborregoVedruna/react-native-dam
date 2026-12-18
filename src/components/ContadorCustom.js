@@ -10,6 +10,7 @@ import Boton from './Boton';
 import Tarjeta from './Tarjeta';
 import useCounter from '../customhooks/useCounter';
 import { colores } from '../theme/colores';
+import { valorContadorNativo } from '../theme/estilosNativos';
 import { fuenteMono } from '../theme/tipografia';
 import { webData } from '../theme/web';
 
@@ -27,7 +28,7 @@ export default function ContadorCustom({ initialValue = 0 }) {
   return (
     <Tarjeta>
       <Boton etiqueta="-" onPress={decrement} />
-      <Text style={styles.valor} {...webData('valor')}>
+      <Text style={[styles.valor, valorContadorNativo]} {...webData('valor')}>
         Valor: {count}
       </Text>
       <Boton etiqueta="+" onPress={increment} />

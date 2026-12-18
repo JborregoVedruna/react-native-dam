@@ -11,6 +11,7 @@
 
 import { View, StyleSheet } from 'react-native';
 import { colores } from '../theme/colores';
+import { sombraTarjeta } from '../theme/estilosNativos';
 import { webData } from '../theme/web';
 
 /**
@@ -23,7 +24,7 @@ import { webData } from '../theme/web';
  */
 export default function Tarjeta({ children, style }) {
   return (
-    <View style={[styles.tarjeta, style]} {...webData('tarjeta')}>
+    <View style={[styles.tarjeta, sombraTarjeta, style]} {...webData('tarjeta')}>
       {children}
     </View>
   );

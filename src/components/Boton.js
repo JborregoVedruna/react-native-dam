@@ -14,6 +14,7 @@
 
 import { Pressable, Text, StyleSheet } from 'react-native';
 import { colores } from '../theme/colores';
+import { botonNativo } from '../theme/estilosNativos';
 import { webData } from '../theme/web';
 
 /**
@@ -40,6 +41,7 @@ export default function Boton({ etiqueta, onPress, disabled = false, style }) {
       // `style` como función: recibe `{ pressed }` y devuelve los estilos.
       style={({ pressed }) => [
         styles.boton,
+        botonNativo,
         pressed && !disabled && styles.botonPulsado,
         disabled && styles.botonDeshabilitado,
         style,
