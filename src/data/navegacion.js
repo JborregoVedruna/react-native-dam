@@ -6,15 +6,13 @@
  */
 
 /**
- * Enlaces de la cabecera, con los mismos textos y orden que react-dam.
- * El regreso al inicio se hace pulsando la marca "MyApp".
+ * Accesos principales de la cabecera; los ejemplos concretos se organizan
+ * por tema en la página de inicio.
  *
  * @type {Array<{ href: string, etiqueta: string }>}
  */
 export const ENLACES_NAVEGACION = [
-  { href: '/contador', etiqueta: 'Contador' },
-  { href: '/rickymorty', etiqueta: 'RickYMorty' },
-  { href: '/contadorglobal/1', etiqueta: 'Contador Global 1' },
-  { href: '/contadorglobal/2', etiqueta: 'Contador Global 2' },
-  { href: '/contadorcustom', etiqueta: 'Contador Custom' },
+  { href: '/', etiqueta: 'Inicio' },
+  { href: '/contador', etiqueta: 'Estado y contadores' },
+  { href: '/rickymorty', etiqueta: 'Consumo de APIs' },
 ];
