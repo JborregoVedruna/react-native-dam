@@ -704,7 +704,7 @@ export default function Root({ children }) {
     useServerDocumentContext();
 
   return (
-    <html lang="en" {...htmlAttributes}>
+    <html lang="es" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -712,7 +712,7 @@ export default function Root({ children }) {
           name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no"
         />
-        <title>primeraclasedam</title>
+        <title>Apuntes DAM | Desarrollo multiplataforma</title>
         <ScrollViewStyleReset />
         {headNodes}
         {/* Después de headNodes para que estos estilos ganen a los de RNW. */}

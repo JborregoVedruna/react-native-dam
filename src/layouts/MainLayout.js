@@ -34,9 +34,8 @@ import { ENLACES_NAVEGACION } from '../data/navegacion';
 const BORDES_SEGUROS = ['top', 'bottom'];
 
 /**
- * Enlaces de la cabecera. En web se pintan en un `<View>` normal para que
- * envuelvan en varias filas como el `<nav>` de react-dam; en móvil se
- * deslizan en horizontal.
+ * Los enlaces principales de la cabecera. Se envuelven en varias filas para
+ * mantenerlos visibles en pantallas estrechas.
  *
  * @returns {JSX.Element} Lista de enlaces.
  */
@@ -77,15 +76,13 @@ export default function MainLayout({
   refrescando = false,
   onRefrescar,
 }) {
-  const enWeb = Platform.OS === 'web';
-
   return (
     <SafeAreaView
       style={styles.contenedor}
       edges={BORDES_SEGUROS}
       {...webData('layout')}
     >
-      {/* Cabecera: marca MyApp y navegación (como el <header> original) */}
+      {/* Cabecera: marca del sitio y navegación */}
       <View style={[styles.cabecera, sombraSuave]} {...webData('cabecera')}>
         <Link href="/" asChild>
           <Pressable
@@ -94,24 +91,14 @@ export default function MainLayout({
             {...webData('marca-enlace')}
           >
             <Text style={styles.marca} {...webData('marca')}>
-              MyApp
+              Apuntes DAM
             </Text>
           </Pressable>
         </Link>
 
-        {enWeb ? (
-          <View style={styles.nav} {...webData('nav')}>
-            <EnlacesNav />
-          </View>
-        ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.nav}
-          >
-            <EnlacesNav />
-          </ScrollView>
-        )}
+        <View style={styles.nav} {...webData('nav')}>
+          <EnlacesNav />
+        </View>
       </View>
 
       {/* Contenido de la pantalla actual */}
@@ -202,9 +189,11 @@ const styles = StyleSheet.create({
     color: colores.textoTitulo,
   },
   nav: {
+    flexGrow: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     gap: 2,
   },
   enlace: {
@@ -224,13 +213,13 @@ const styles = StyleSheet.create({
   scrollContenido: {
     flexGrow: 1,
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
   },
   main: {
     flexGrow: 1,
     width: '100%',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     paddingHorizontal: 18,
     paddingVertical: 28,
   },
